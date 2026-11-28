@@ -294,8 +294,9 @@ describe('Skill Thresholds - candidate paging past filtered entries', function (
     });
 
     // More threshold-gated items than one candidate page, sharing a tag with
-    // eligible work that sorts after them: the eligible work must still be
-    // reached instead of the worker sitting idle.
+    // eligible work that sorts after them (higher priority puts them first in
+    // the clerk's best-first candidate order): the eligible work must still
+    // be reached instead of the worker sitting idle.
     async function seed(matcher: Matcher, gated: number, eligible: number) {
         await matcher.addUser({
             id: 'clerk',
@@ -306,7 +307,7 @@ describe('Skill Thresholds - candidate paging past filtered entries', function (
             await matcher.addAssignment({
                 id: `e-res-${String(i).padStart(3, '0')}`,
                 tags: ['e_residency', 'lang:et'],
-                priority: 100,
+                priority: 1000,
                 skillThresholds: { e_residency: 85 },
             });
         }
@@ -383,7 +384,7 @@ describe('Skill Thresholds - candidate paging past filtered entries', function (
             await matcher.addAssignment({
                 id: `office-${String(i).padStart(3, '0')}`,
                 tags: ['lang:et'],
-                priority: 100,
+                priority: 1000,
                 allowedCidrs: ['10.0.0.0/8'],
             });
         }
@@ -420,7 +421,7 @@ describe('Skill Thresholds - candidate paging past filtered entries', function (
             await matcher.addAssignment({
                 id: `oslo-${String(i).padStart(3, '0')}`,
                 tags: ['lang:et'],
-                priority: 100,
+                priority: 1000,
                 latitude: 59.9139,
                 longitude: 10.7522,
                 maxDistanceKm: 10,

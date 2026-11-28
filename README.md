@@ -787,7 +787,9 @@ type Options = {
 
     // The maximum number of assignments a user can have in their "tentative" backlog.
     // Once a user reaches this limit, they won't be matched with new assignments
-    // until some are completed or removed.
+    // until some are completed or removed. The limit is checked inside the
+    // atomic claim, so concurrent passes (several replicas, or a per-user and
+    // a bulk pass at once) cannot push a user past it.
     maxUserBacklogSize?: number; // Default: 9
 
     // Whether to enable default tag injection/matching behavior.
@@ -843,6 +845,10 @@ type Options = {
     // from each matching pass's candidate scores - nothing to calibrate. Both
     // also include an hourly guardrail by default: nobody receives at more
     // than double the team's average grant rate (see fairnessMaxPerWindow).
+    // Both also prefer keeping people busy over strict best score: when the
+    // best-score choice would leave work queued that only one full user can
+    // do, and someone else with room can take what that user was given, the
+    // two are swapped. 'best-match' never swaps.
     // Switchable at runtime via `setFairness(mode)` / `getFairness()`, or
     // retune every fairness knob below at once with
     // `setFairnessConfig(partial)` / `getFairnessConfig()` - changes apply on
@@ -865,7 +871,15 @@ type Options = {
     // work that nobody under it could take in that pass - work only they are
     // eligible for, or work left over because everyone under the cap is at
     // their backlog limit. So specialists are never left idle beside queued
-    // work only they can do.
+    // work only they can do. Before that, a user under the cap whose
+    // candidate list was full looks past it, so work they could take is not
+    // handed to a capped user just because it sorted outside their list.
+    // The window applies to direct per-user passes (matchUsersAssignments(id))
+    // too: an explicit cap limits them, and their grants count. A user at an
+    // explicit cap shows as ineligible in explainMatch()/auditQueue() with
+    // { kind: 'windowCap', grants, limit, auto: false }. Under the guardrail,
+    // pass decision traces mark a user at it who stayed eligible with the
+    // same reason (auto: true).
     // Set a number to pin a hard ceiling, or Infinity to disable the window
     // cap entirely.
     fairnessMaxPerWindow?: number; // Default: auto for 'balanced'/'spread-work', else disabled
@@ -1204,8 +1218,8 @@ const audit = await matcher.auditQueue({ minWaitingMs: 60_000 });
 
 - **`blockers`** tallies the hard-rule reasons across ineligible users, using
   the same `MatchTraceReason` kinds as decision traces (`paused`,
-  `backlogFull`, `rejectedPreviously`, `assignmentVeto`, `cidrMismatch`,
-  `skillThreshold`, `geoDistance`, …). Users excluded by plain tag/weight
+  `backlogFull`, `windowCap`, `rejectedPreviously`, `assignmentVeto`,
+  `cidrMismatch`, `skillThreshold`, `geoDistance`, …). Users excluded by plain tag/weight
   mismatch are counted as `noTagMatch`.
 - **`sweepBacklog`** counts deadline-index entries already in the past.
   Values that stay nonzero across calls are the classic "assignments never
