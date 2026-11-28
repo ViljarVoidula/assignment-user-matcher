@@ -1294,6 +1294,12 @@ export type MaintenanceOptions = {
 };
 
 export type MatcherOptions = {
+    /**
+     * Candidates read per page when matching one user. If CIDR, geo or
+     * `skillThresholds` filters reject entries on a page, the next page is
+     * read, up to `relevantBatchSize × 10` candidates per user per pass.
+     * @default 50
+     */
     relevantBatchSize?: number;
     redisPrefix?: string;
     maxUserBacklogSize?: number;

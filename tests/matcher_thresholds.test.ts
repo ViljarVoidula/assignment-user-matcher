@@ -274,3 +274,168 @@ describe('Skill Thresholds - Integration Tests', function () {
         expect(assignments).to.not.include('threshold-assignment');
     });
 });
+
+describe('Skill Thresholds - candidate paging past filtered entries', function () {
+    this.timeout(20000);
+    let redisClient: any;
+
+    before(async function () {
+        redisClient = await createTestClient();
+        await redisClient.connect();
+        await redisClient.flushDb();
+    });
+
+    afterEach(async function () {
+        await redisClient.flushDb();
+    });
+
+    after(async function () {
+        await redisClient.quit();
+    });
+
+    // More threshold-gated items than one candidate page, sharing a tag with
+    // eligible work that sorts after them: the eligible work must still be
+    // reached instead of the worker sitting idle.
+    async function seed(matcher: Matcher, gated: number, eligible: number) {
+        await matcher.addUser({
+            id: 'clerk',
+            tags: ['id_card', 'lang:et'],
+            routingWeights: { id_card: 90, 'lang:et': 80 },
+        });
+        for (let i = 1; i <= gated; i++) {
+            await matcher.addAssignment({
+                id: `e-res-${String(i).padStart(3, '0')}`,
+                tags: ['e_residency', 'lang:et'],
+                priority: 100,
+                skillThresholds: { e_residency: 85 },
+            });
+        }
+        for (let i = 1; i <= eligible; i++) {
+            await matcher.addAssignment({
+                id: `id-card-${String(i).padStart(3, '0')}`,
+                tags: ['id_card', 'lang:et'],
+                priority: 100,
+            });
+        }
+    }
+
+    const expected = ['id-card-001', 'id-card-002', 'id-card-003', 'id-card-004', 'id-card-005'];
+
+    for (const variant of [
+        { name: 'per-user pass', userId: 'clerk' as string | undefined, options: {} },
+        { name: 'bulk best-match pass', userId: undefined, options: { fairness: 'best-match' as const } },
+        { name: 'learning path', userId: 'clerk', options: { enableLearning: true, learningExplorationRate: 0 } },
+    ]) {
+        it(`reaches eligible work behind a full page of threshold-gated items (${variant.name})`, async function () {
+            const matcher = new Matcher(redisClient, {
+                maxUserBacklogSize: 5,
+                relevantBatchSize: 10,
+                redisPrefix: 'test-thresholds-page:',
+                enableDefaultMatching: false,
+                ...variant.options,
+            });
+            await matcher.waitUntilReady();
+            await seed(matcher, 25, 5);
+
+            await matcher.matchUsersAssignments(variant.userId);
+            const assigned = await matcher.getCurrentAssignmentsForUser('clerk');
+
+            expect([...assigned].sort()).to.deep.equal(expected);
+        });
+    }
+
+    // relevantBatchSize 2 → ceiling of 20 scanned entries. The single eligible
+    // item sorts after every gated one, so it sits at position gated + 1.
+    for (const { gated, reached } of [
+        { gated: 19, reached: true },
+        { gated: 20, reached: false },
+    ]) {
+        it(`scans at most relevantBatchSize x 10 entries (${gated} gated in front: ${reached ? 'reached' : 'not reached'})`, async function () {
+            const matcher = new Matcher(redisClient, {
+                maxUserBacklogSize: 5,
+                relevantBatchSize: 2,
+                redisPrefix: 'test-thresholds-page:',
+                enableDefaultMatching: false,
+            });
+            await matcher.waitUntilReady();
+            await seed(matcher, gated, 1);
+
+            await matcher.matchUsersAssignments('clerk');
+            expect(await matcher.getCurrentAssignmentsForUser('clerk')).to.deep.equal(reached ? ['id-card-001'] : []);
+        });
+    }
+
+    it('pages past entries rejected by allowedCidrs', async function () {
+        const matcher = new Matcher(redisClient, {
+            maxUserBacklogSize: 3,
+            relevantBatchSize: 5,
+            redisPrefix: 'test-thresholds-page:',
+            enableDefaultMatching: false,
+        });
+        await matcher.waitUntilReady();
+        await matcher.addUser({
+            id: 'clerk',
+            tags: ['id_card', 'lang:et'],
+            routingWeights: { id_card: 90, 'lang:et': 80 },
+            ip: '192.168.1.10',
+        });
+        for (let i = 1; i <= 12; i++) {
+            await matcher.addAssignment({
+                id: `office-${String(i).padStart(3, '0')}`,
+                tags: ['lang:et'],
+                priority: 100,
+                allowedCidrs: ['10.0.0.0/8'],
+            });
+        }
+        for (let i = 1; i <= 3; i++) {
+            await matcher.addAssignment({
+                id: `id-card-${String(i).padStart(3, '0')}`,
+                tags: ['id_card', 'lang:et'],
+                priority: 100,
+            });
+        }
+
+        await matcher.matchUsersAssignments('clerk');
+        const assigned = await matcher.getCurrentAssignmentsForUser('clerk');
+        expect([...assigned].sort()).to.deep.equal(['id-card-001', 'id-card-002', 'id-card-003']);
+    });
+
+    it('pages past entries rejected by geo distance', async function () {
+        const matcher = new Matcher(redisClient, {
+            maxUserBacklogSize: 3,
+            relevantBatchSize: 5,
+            redisPrefix: 'test-thresholds-page:',
+            enableDefaultMatching: false,
+            enableGeoMatching: true,
+        });
+        await matcher.waitUntilReady();
+        await matcher.addUser({
+            id: 'clerk',
+            tags: ['id_card', 'lang:et'],
+            routingWeights: { id_card: 90, 'lang:et': 80 },
+            latitude: 59.437,
+            longitude: 24.7536, // Tallinn
+        });
+        for (let i = 1; i <= 12; i++) {
+            await matcher.addAssignment({
+                id: `oslo-${String(i).padStart(3, '0')}`,
+                tags: ['lang:et'],
+                priority: 100,
+                latitude: 59.9139,
+                longitude: 10.7522,
+                maxDistanceKm: 10,
+            });
+        }
+        for (let i = 1; i <= 3; i++) {
+            await matcher.addAssignment({
+                id: `id-card-${String(i).padStart(3, '0')}`,
+                tags: ['id_card', 'lang:et'],
+                priority: 100,
+            });
+        }
+
+        await matcher.matchUsersAssignments('clerk');
+        const assigned = await matcher.getCurrentAssignmentsForUser('clerk');
+        expect([...assigned].sort()).to.deep.equal(['id-card-001', 'id-card-002', 'id-card-003']);
+    });
+});
