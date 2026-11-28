@@ -23,7 +23,7 @@ A physical site, with optional coordinates and an asymmetric travel-time matrix.
 
 #### Defined in
 
-[src/scheduling/types.ts:227](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L227)
+[src/scheduling/types.ts:231](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L231)
 
 ___
 
@@ -33,7 +33,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/types.ts:228](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L228)
+[src/scheduling/types.ts:232](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L232)
 
 ___
 
@@ -43,7 +43,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/types.ts:229](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L229)
+[src/scheduling/types.ts:233](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L233)
 
 ___
 
@@ -65,7 +65,7 @@ law, expressed as `Employee.rules`.
 
 #### Defined in
 
-[src/scheduling/types.ts:245](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L245)
+[src/scheduling/types.ts:249](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L249)
 
 ___
 
@@ -85,7 +85,7 @@ roster by zone until the clock is per site.
 
 #### Defined in
 
-[src/scheduling/types.ts:257](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L257)
+[src/scheduling/types.ts:261](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L261)
 
 ___
 
@@ -97,4 +97,4 @@ Travel time from this site to another site, in minutes. Takes precedence over ha
 
 #### Defined in
 
-[src/scheduling/types.ts:231](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L231)
+[src/scheduling/types.ts:235](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L235)

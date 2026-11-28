@@ -34,7 +34,7 @@
 
 #### Defined in
 
-[src/managers/WorkflowManager.ts:28](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/managers/WorkflowManager.ts#L28)
+[src/managers/WorkflowManager.ts:29](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/managers/WorkflowManager.ts#L29)
 
 ___
 
@@ -57,7 +57,7 @@ ___
 
 #### Defined in
 
-[src/managers/WorkflowManager.ts:30](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/managers/WorkflowManager.ts#L30)
+[src/managers/WorkflowManager.ts:31](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/managers/WorkflowManager.ts#L31)
 
 ___
 
@@ -77,7 +77,7 @@ ___
 
 #### Defined in
 
-[src/managers/WorkflowManager.ts:29](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/managers/WorkflowManager.ts#L29)
+[src/managers/WorkflowManager.ts:30](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/managers/WorkflowManager.ts#L30)
 
 ___
 
@@ -99,7 +99,7 @@ Used by cancelWorkflow to clean up a run's outstanding queued/pending assignment
 
 #### Defined in
 
-[src/managers/WorkflowManager.ts:38](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/managers/WorkflowManager.ts#L38)
+[src/managers/WorkflowManager.ts:39](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/managers/WorkflowManager.ts#L39)
 
 ___
 
@@ -121,4 +121,4 @@ Checked at run start when a step targets 'initiator' (the default target). Skipp
 
 #### Defined in
 
-[src/managers/WorkflowManager.ts:36](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/managers/WorkflowManager.ts#L36)
+[src/managers/WorkflowManager.ts:37](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/managers/WorkflowManager.ts#L37)

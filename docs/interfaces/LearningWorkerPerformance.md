@@ -28,7 +28,7 @@ Shrunk P(accept) estimate, per tag and overall
 
 #### Defined in
 
-[src/types/matcher.ts:2044](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2044)
+[src/types/matcher.ts:2152](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2152)
 
 ___
 
@@ -40,7 +40,7 @@ Number of independent attempts backing the per-tag estimates
 
 #### Defined in
 
-[src/types/matcher.ts:2052](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2052)
+[src/types/matcher.ts:2160](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2160)
 
 ___
 
@@ -52,7 +52,7 @@ Current backlog size at decision time
 
 #### Defined in
 
-[src/types/matcher.ts:2054](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2054)
+[src/types/matcher.ts:2162](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2162)
 
 ___
 
@@ -64,7 +64,7 @@ Effective backlog cap for this worker
 
 #### Defined in
 
-[src/types/matcher.ts:2056](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2056)
+[src/types/matcher.ts:2164](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2164)
 
 ___
 
@@ -76,7 +76,7 @@ Mean handling time in ms, per tag; absent when unobserved
 
 #### Defined in
 
-[src/types/matcher.ts:2050](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2050)
+[src/types/matcher.ts:2158](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2158)
 
 ___
 
@@ -86,7 +86,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:2045](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2045)
+[src/types/matcher.ts:2153](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2153)
 
 ___
 
@@ -96,7 +96,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:2048](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2048)
+[src/types/matcher.ts:2156](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2156)
 
 ___
 
@@ -108,4 +108,4 @@ Shrunk P(success | accepted) estimate, per tag and overall
 
 #### Defined in
 
-[src/types/matcher.ts:2047](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2047)
+[src/types/matcher.ts:2155](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2155)

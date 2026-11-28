@@ -21,7 +21,7 @@ Reservations made this pass.
 
 #### Defined in
 
-[src/types/matcher.ts:209](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L209)
+[src/types/matcher.ts:209](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L209)
 
 ___
 
@@ -33,4 +33,4 @@ Slots that came due for booking with no eligible, free worker.
 
 #### Defined in
 
-[src/types/matcher.ts:211](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L211)
+[src/types/matcher.ts:211](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L211)

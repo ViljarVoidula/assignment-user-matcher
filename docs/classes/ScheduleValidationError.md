@@ -50,7 +50,7 @@ Error.constructor
 
 #### Defined in
 
-[src/scheduling/types.ts:1133](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L1133)
+[src/scheduling/types.ts:1167](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L1167)
 
 ## Properties
 

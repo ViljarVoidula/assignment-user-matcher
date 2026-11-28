@@ -30,7 +30,7 @@ Assignment-addressed feedback rejected as ambiguous between two attempts
 
 #### Defined in
 
-[src/types/matcher.ts:2418](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2418)
+[src/types/matcher.ts:2526](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2526)
 
 ___
 
@@ -42,7 +42,7 @@ totalReward / rewards (0 when no rewards)
 
 #### Defined in
 
-[src/types/matcher.ts:2408](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2408)
+[src/types/matcher.ts:2516](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2516)
 
 ___
 
@@ -54,7 +54,7 @@ Number of recorded match decisions (== committed attempts)
 
 #### Defined in
 
-[src/types/matcher.ts:2402](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2402)
+[src/types/matcher.ts:2510](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2510)
 
 ___
 
@@ -66,7 +66,7 @@ Events rejected as replays of an already-applied event
 
 #### Defined in
 
-[src/types/matcher.ts:2410](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2410)
+[src/types/matcher.ts:2518](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2518)
 
 ___
 
@@ -78,7 +78,7 @@ Current model generation (bumped by resetLearningModel)
 
 #### Defined in
 
-[src/types/matcher.ts:2422](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2422)
+[src/types/matcher.ts:2530](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2530)
 
 ___
 
@@ -90,7 +90,7 @@ Feedback rejected by validation (non-finite, out of range, empty)
 
 #### Defined in
 
-[src/types/matcher.ts:2420](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2420)
+[src/types/matcher.ts:2528](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2528)
 
 ___
 
@@ -102,7 +102,7 @@ Events rejected because no attempt context exists for the assignment
 
 #### Defined in
 
-[src/types/matcher.ts:2414](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2414)
+[src/types/matcher.ts:2522](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2522)
 
 ___
 
@@ -114,7 +114,7 @@ Number of reward updates applied
 
 #### Defined in
 
-[src/types/matcher.ts:2404](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2404)
+[src/types/matcher.ts:2512](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2512)
 
 ___
 
@@ -126,7 +126,7 @@ Events rejected because their attempt context had expired
 
 #### Defined in
 
-[src/types/matcher.ts:2412](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2412)
+[src/types/matcher.ts:2520](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2520)
 
 ___
 
@@ -138,7 +138,7 @@ Events rejected because the attempt belonged to a superseded model generation
 
 #### Defined in
 
-[src/types/matcher.ts:2416](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2416)
+[src/types/matcher.ts:2524](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2524)
 
 ___
 
@@ -150,4 +150,4 @@ Sum of all applied rewards
 
 #### Defined in
 
-[src/types/matcher.ts:2406](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2406)
+[src/types/matcher.ts:2514](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2514)

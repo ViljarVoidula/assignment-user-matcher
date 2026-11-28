@@ -2,6 +2,12 @@
 
 # Interface: RepairCandidate
 
+## Hierarchy
+
+- **`RepairCandidate`**
+
+  ↳ [`SwapPartner`](SwapPartner.md)
+
 ## Table of contents
 
 ### Properties
@@ -18,6 +24,7 @@
 - [rank](RepairCandidate.md#rank)
 - [rationale](RepairCandidate.md#rationale)
 - [shiftInstanceId](RepairCandidate.md#shiftinstanceid)
+- [tagsHeld](RepairCandidate.md#tagsheld)
 - [travelMinutes](RepairCandidate.md#travelminutes)
 - [verdicts](RepairCandidate.md#verdicts)
 
@@ -31,7 +38,7 @@ Failing rules only, for a compact "why not" list.
 
 #### Defined in
 
-[src/scheduling/operations.ts:210](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L210)
+[src/scheduling/operations.ts:213](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L213)
 
 ___
 
@@ -45,7 +52,7 @@ contract. Only for employees whose contracted week resolves.
 
 #### Defined in
 
-[src/scheduling/operations.ts:219](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L219)
+[src/scheduling/operations.ts:222](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L222)
 
 ___
 
@@ -57,7 +64,7 @@ Straight-line distance from origin to the shift's site, when minutes are unavail
 
 #### Defined in
 
-[src/scheduling/operations.ts:228](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L228)
+[src/scheduling/operations.ts:231](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L231)
 
 ___
 
@@ -67,7 +74,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/operations.ts:207](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L207)
+[src/scheduling/operations.ts:210](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L210)
 
 ___
 
@@ -77,7 +84,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/operations.ts:205](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L205)
+[src/scheduling/operations.ts:208](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L208)
 
 ___
 
@@ -89,7 +96,7 @@ How far below their fair share of extra work this person is. Higher means more o
 
 #### Defined in
 
-[src/scheduling/operations.ts:213](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L213)
+[src/scheduling/operations.ts:216](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L216)
 
 ___
 
@@ -101,7 +108,7 @@ Whether the shift is at this employee's home site.
 
 #### Defined in
 
-[src/scheduling/operations.ts:230](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L230)
+[src/scheduling/operations.ts:233](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L233)
 
 ___
 
@@ -111,7 +118,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/operations.ts:211](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L211)
+[src/scheduling/operations.ts:214](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L214)
 
 ___
 
@@ -123,7 +130,7 @@ Site the candidate is travelling from (same-day assignment, then home site).
 
 #### Defined in
 
-[src/scheduling/operations.ts:224](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L224)
+[src/scheduling/operations.ts:227](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L227)
 
 ___
 
@@ -135,7 +142,7 @@ Lower is a better call.
 
 #### Defined in
 
-[src/scheduling/operations.ts:221](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L221)
+[src/scheduling/operations.ts:224](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L224)
 
 ___
 
@@ -145,7 +152,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/operations.ts:222](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L222)
+[src/scheduling/operations.ts:225](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L225)
 
 ___
 
@@ -155,7 +162,21 @@ ___
 
 #### Defined in
 
-[src/scheduling/operations.ts:206](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L206)
+[src/scheduling/operations.ts:209](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L209)
+
+___
+
+### tagsHeld
+
+• **tagsHeld**: `string`[]
+
+Which of the shift's `tagRequirements` this person holds on its date, at
+the level asked for — so a list of people can answer "who here is a
+first-aider". Declared qualifications only; empty when they hold none.
+
+#### Defined in
+
+[src/scheduling/operations.ts:239](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L239)
 
 ___
 
@@ -167,7 +188,7 @@ Estimated travel minutes from origin to the shift's site.
 
 #### Defined in
 
-[src/scheduling/operations.ts:226](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L226)
+[src/scheduling/operations.ts:229](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L229)
 
 ___
 
@@ -177,4 +198,4 @@ ___
 
 #### Defined in
 
-[src/scheduling/operations.ts:208](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L208)
+[src/scheduling/operations.ts:211](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L211)

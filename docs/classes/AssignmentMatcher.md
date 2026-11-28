@@ -79,6 +79,7 @@
 - [getEscalationLevel](AssignmentMatcher.md#getescalationlevel)
 - [getFairness](AssignmentMatcher.md#getfairness)
 - [getFairnessConfig](AssignmentMatcher.md#getfairnessconfig)
+- [getLaneStats](AssignmentMatcher.md#getlanestats)
 - [getLearnedRoutingWeights](AssignmentMatcher.md#getlearnedroutingweights)
 - [getLearnedTagStats](AssignmentMatcher.md#getlearnedtagstats)
 - [getLearningDecision](AssignmentMatcher.md#getlearningdecision)
@@ -87,6 +88,7 @@
 - [getLearningModel](AssignmentMatcher.md#getlearningmodel)
 - [getLearningShadowMode](AssignmentMatcher.md#getlearningshadowmode)
 - [getLearningStats](AssignmentMatcher.md#getlearningstats)
+- [getOldestQueuedInLane](AssignmentMatcher.md#getoldestqueuedinlane)
 - [getParkedAssignments](AssignmentMatcher.md#getparkedassignments)
 - [getPausedUsers](AssignmentMatcher.md#getpausedusers)
 - [getPendingAssignmentsWithAge](AssignmentMatcher.md#getpendingassignmentswithage)
@@ -96,6 +98,7 @@
 - [getScheduledAssignments](AssignmentMatcher.md#getscheduledassignments)
 - [getSlaStats](AssignmentMatcher.md#getslastats)
 - [getSlotBooking](AssignmentMatcher.md#getslotbooking)
+- [getStalledWorkflowRuns](AssignmentMatcher.md#getstalledworkflowruns)
 - [getUser](AssignmentMatcher.md#getuser)
 - [getUserHeldWork](AssignmentMatcher.md#getuserheldwork)
 - [getUserSummaries](AssignmentMatcher.md#getusersummaries)
@@ -146,6 +149,7 @@
 - [replayDeadLetterEvent](AssignmentMatcher.md#replaydeadletterevent)
 - [resetLearningModel](AssignmentMatcher.md#resetlearningmodel)
 - [resumeUser](AssignmentMatcher.md#resumeuser)
+- [returnAcceptedToPending](AssignmentMatcher.md#returnacceptedtopending)
 - [revertLearnedRoutingWeights](AssignmentMatcher.md#revertlearnedroutingweights)
 - [runMaintenanceOnce](AssignmentMatcher.md#runmaintenanceonce)
 - [setAssignmentPriority](AssignmentMatcher.md#setassignmentpriority)
@@ -195,7 +199,7 @@
 
 #### Defined in
 
-[src/matcher.class.ts:399](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L399)
+[src/matcher.class.ts:401](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L401)
 
 ## Properties
 
@@ -205,7 +209,7 @@
 
 #### Defined in
 
-[src/matcher.class.ts:337](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L337)
+[src/matcher.class.ts:339](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L339)
 
 ___
 
@@ -215,7 +219,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:336](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L336)
+[src/matcher.class.ts:338](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L338)
 
 ___
 
@@ -225,7 +229,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:335](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L335)
+[src/matcher.class.ts:337](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L337)
 
 ___
 
@@ -235,7 +239,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:323](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L323)
+[src/matcher.class.ts:325](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L325)
 
 ___
 
@@ -245,7 +249,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:324](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L324)
+[src/matcher.class.ts:326](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L326)
 
 ___
 
@@ -255,7 +259,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:356](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L356)
+[src/matcher.class.ts:358](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L358)
 
 ___
 
@@ -265,7 +269,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:327](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L327)
+[src/matcher.class.ts:329](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L329)
 
 ___
 
@@ -275,7 +279,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:331](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L331)
+[src/matcher.class.ts:333](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L333)
 
 ___
 
@@ -285,7 +289,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:328](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L328)
+[src/matcher.class.ts:330](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L330)
 
 ___
 
@@ -295,7 +299,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:326](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L326)
+[src/matcher.class.ts:328](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L328)
 
 ___
 
@@ -307,7 +311,7 @@ Default rest period after an unanswered offer; 0 = off (see MatcherOptions).
 
 #### Defined in
 
-[src/matcher.class.ts:330](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L330)
+[src/matcher.class.ts:332](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L332)
 
 ___
 
@@ -317,7 +321,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:334](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L334)
+[src/matcher.class.ts:336](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L336)
 
 ___
 
@@ -327,7 +331,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:333](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L333)
+[src/matcher.class.ts:335](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L335)
 
 ___
 
@@ -337,7 +341,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:400](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L400)
+[src/matcher.class.ts:402](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L402)
 
 ___
 
@@ -347,7 +351,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:322](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L322)
+[src/matcher.class.ts:324](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L324)
 
 ___
 
@@ -357,7 +361,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:321](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L321)
+[src/matcher.class.ts:323](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L323)
 
 ___
 
@@ -367,7 +371,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:325](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L325)
+[src/matcher.class.ts:327](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L327)
 
 ## Accessors
 
@@ -381,7 +385,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:2783](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2783)
+[src/matcher.class.ts:2947](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2947)
 
 ___
 
@@ -395,7 +399,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:2797](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2797)
+[src/matcher.class.ts:2961](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2961)
 
 ## Methods
 
@@ -416,7 +420,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:4547](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L4547)
+[src/matcher.class.ts:5114](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5114)
 
 ___
 
@@ -440,7 +444,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:2015](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2015)
+[src/matcher.class.ts:2057](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2057)
 
 ___
 
@@ -478,7 +482,7 @@ when `recurrence` is unusable (`everyMs` missing, the gap between
 
 #### Defined in
 
-[src/matcher.class.ts:6279](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6279)
+[src/matcher.class.ts:6977](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6977)
 
 ___
 
@@ -498,7 +502,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:1998](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1998)
+[src/matcher.class.ts:2040](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2040)
 
 ___
 
@@ -536,7 +540,7 @@ trail as organic matches.
 
 #### Defined in
 
-[src/matcher.class.ts:4270](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L4270)
+[src/matcher.class.ts:4824](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L4824)
 
 ___
 
@@ -566,7 +570,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:708](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L708)
+[src/matcher.class.ts:712](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L712)
 
 ___
 
@@ -594,7 +598,7 @@ path — cap with `limit` on very large queues.
 
 #### Defined in
 
-[src/matcher.class.ts:1455](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1455)
+[src/matcher.class.ts:1476](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1476)
 
 ___
 
@@ -611,7 +615,7 @@ before these indexes existed. Safe to run multiple times.
 
 #### Defined in
 
-[src/matcher.class.ts:5151](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5151)
+[src/matcher.class.ts:5803](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5803)
 
 ___
 
@@ -652,7 +656,7 @@ judgement call.
 
 #### Defined in
 
-[src/matcher.class.ts:5751](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5751)
+[src/matcher.class.ts:6449](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6449)
 
 ___
 
@@ -674,7 +678,7 @@ Cancel a workflow instance.
 
 #### Defined in
 
-[src/matcher.class.ts:5053](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5053)
+[src/matcher.class.ts:5692](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5692)
 
 ___
 
@@ -701,7 +705,7 @@ Read-only: never claims, writes, or records decisions.
 
 #### Defined in
 
-[src/matcher.class.ts:1380](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1380)
+[src/matcher.class.ts:1401](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1401)
 
 ___
 
@@ -717,7 +721,7 @@ Check if Dead Letter Queue size exceeds alert threshold
 
 #### Defined in
 
-[src/matcher.class.ts:805](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L805)
+[src/matcher.class.ts:809](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L809)
 
 ___
 
@@ -733,7 +737,7 @@ Clear all events from the Dead Letter Queue.
 
 #### Defined in
 
-[src/matcher.class.ts:768](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L768)
+[src/matcher.class.ts:772](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L772)
 
 ___
 
@@ -749,7 +753,7 @@ Delete all recorded decision traces.
 
 #### Defined in
 
-[src/matcher.class.ts:1082](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1082)
+[src/matcher.class.ts:1086](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1086)
 
 ___
 
@@ -775,7 +779,7 @@ for workflow orchestration.
 
 #### Defined in
 
-[src/matcher.class.ts:4765](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L4765)
+[src/matcher.class.ts:5404](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5404)
 
 ___
 
@@ -795,6 +799,7 @@ current step (or a pending parallel branch) or isn't an external step.
 | `instanceId` | `string` |
 | `stepId` | `string` |
 | `outcome` | `Object` |
+| `outcome.assignmentId?` | `string` |
 | `outcome.data?` | `Record`\<`string`, `any`\> |
 | `outcome.error?` | `string` |
 | `outcome.success` | `boolean` |
@@ -805,7 +810,7 @@ current step (or a pending parallel branch) or isn't an external step.
 
 #### Defined in
 
-[src/matcher.class.ts:5064](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5064)
+[src/matcher.class.ts:5716](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5716)
 
 ___
 
@@ -828,7 +833,7 @@ Delete a workflow definition by ID. Running instances are unaffected
 
 #### Defined in
 
-[src/matcher.class.ts:4981](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L4981)
+[src/matcher.class.ts:5620](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5620)
 
 ___
 
@@ -845,7 +850,7 @@ orchestrator; exposed for deployments that run their own schedulers.
 
 #### Defined in
 
-[src/matcher.class.ts:5142](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5142)
+[src/matcher.class.ts:5794](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5794)
 
 ___
 
@@ -869,7 +874,7 @@ Register and start a workflow in one call, or start an already-registered workfl
 
 #### Defined in
 
-[src/matcher.class.ts:4989](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L4989)
+[src/matcher.class.ts:5628](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5628)
 
 ___
 
@@ -900,7 +905,7 @@ that makes such a change reviewable.
 
 #### Defined in
 
-[src/matcher.class.ts:1751](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1751)
+[src/matcher.class.ts:1793](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1793)
 
 ___
 
@@ -934,7 +939,7 @@ auditable record of a decision as it actually happened, use
 
 #### Defined in
 
-[src/matcher.class.ts:1100](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1100)
+[src/matcher.class.ts:1104](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1104)
 
 ___
 
@@ -960,7 +965,7 @@ Fail an assignment explicitly (e.g., user reports inability to complete).
 
 #### Defined in
 
-[src/matcher.class.ts:4851](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L4851)
+[src/matcher.class.ts:5490](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5490)
 
 ___
 
@@ -988,7 +993,7 @@ accepted work that predates it appears only after it cycles.
 
 #### Defined in
 
-[src/matcher.class.ts:2406](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2406)
+[src/matcher.class.ts:2458](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2458)
 
 ___
 
@@ -1010,7 +1015,7 @@ Get all active workflow instances for a user.
 
 #### Defined in
 
-[src/matcher.class.ts:5035](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5035)
+[src/matcher.class.ts:5674](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5674)
 
 ___
 
@@ -1027,7 +1032,7 @@ For large datasets, prefer using getAssignmentsPaginated() instead.
 
 #### Defined in
 
-[src/matcher.class.ts:2476](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2476)
+[src/matcher.class.ts:2528](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2528)
 
 ___
 
@@ -1049,7 +1054,7 @@ Get a single assignment by ID from any status.
 
 #### Defined in
 
-[src/matcher.class.ts:2504](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2504)
+[src/matcher.class.ts:2556](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2556)
 
 ___
 
@@ -1066,7 +1071,7 @@ Efficient for dashboards and monitoring.
 
 #### Defined in
 
-[src/matcher.class.ts:2496](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2496)
+[src/matcher.class.ts:2548](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2548)
 
 ___
 
@@ -1088,7 +1093,7 @@ Get multiple assignments by IDs efficiently.
 
 #### Defined in
 
-[src/matcher.class.ts:2512](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2512)
+[src/matcher.class.ts:2564](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2564)
 
 ___
 
@@ -1111,7 +1116,7 @@ Uses cursor-based pagination across statuses.
 
 #### Defined in
 
-[src/matcher.class.ts:2487](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2487)
+[src/matcher.class.ts:2539](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2539)
 
 ___
 
@@ -1133,7 +1138,7 @@ Get audit events from the audit stream.
 
 #### Defined in
 
-[src/matcher.class.ts:776](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L776)
+[src/matcher.class.ts:780](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L780)
 
 ___
 
@@ -1163,7 +1168,7 @@ contains.
 
 #### Defined in
 
-[src/matcher.class.ts:5913](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5913)
+[src/matcher.class.ts:6611](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6611)
 
 ___
 
@@ -1179,7 +1184,7 @@ Get current circuit breaker state
 
 #### Defined in
 
-[src/matcher.class.ts:797](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L797)
+[src/matcher.class.ts:801](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L801)
 
 ___
 
@@ -1211,7 +1216,7 @@ matters.
 
 #### Defined in
 
-[src/matcher.class.ts:2690](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2690)
+[src/matcher.class.ts:2854](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2854)
 
 ___
 
@@ -1231,7 +1236,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:4246](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L4246)
+[src/matcher.class.ts:4800](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L4800)
 
 ___
 
@@ -1254,7 +1259,7 @@ Get events from the Dead Letter Queue.
 
 #### Defined in
 
-[src/matcher.class.ts:736](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L736)
+[src/matcher.class.ts:740](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L740)
 
 ___
 
@@ -1270,7 +1275,7 @@ Get Dead Letter Queue size.
 
 #### Defined in
 
-[src/matcher.class.ts:744](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L744)
+[src/matcher.class.ts:748](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L748)
 
 ___
 
@@ -1294,7 +1299,7 @@ decisions happen, never reconstructed after the fact.
 
 #### Defined in
 
-[src/matcher.class.ts:1076](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1076)
+[src/matcher.class.ts:1080](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1080)
 
 ___
 
@@ -1316,7 +1321,7 @@ Current escalation level of an assignment (0 = never escalated).
 
 #### Defined in
 
-[src/matcher.class.ts:6493](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6493)
+[src/matcher.class.ts:7191](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7191)
 
 ___
 
@@ -1332,7 +1337,7 @@ Current runtime fairness policy.
 
 #### Defined in
 
-[src/matcher.class.ts:1024](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1024)
+[src/matcher.class.ts:1028](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1028)
 
 ___
 
@@ -1357,7 +1362,36 @@ Snapshot of the live fairness configuration.
 
 #### Defined in
 
-[src/matcher.class.ts:1030](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1030)
+[src/matcher.class.ts:1034](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1034)
+
+___
+
+### getLaneStats
+
+▸ **getLaneStats**(`options?`): `Promise`\<[`LaneStatsReport`](../modules.md#lanestatsreport)\>
+
+Per-tag queue depth and age, plus the wait-clock distribution — the
+"which skill is backing up" view a floor with hundreds of thousands of
+waiting tasks needs, where listing tasks tells nobody anything.
+
+Cost is O(tags) `ZCARD`s plus one tag read per sampled assignment, all
+pipelined; nothing scales with queue depth. A lane's oldest age is exact
+when its work appears among the `oldestSampleSize` oldest waiting
+assignments, and an upper bound otherwise (`oldestExact: false`).
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `options` | [`LaneStatsOptions`](../modules.md#lanestatsoptions) |
+
+#### Returns
+
+`Promise`\<[`LaneStatsReport`](../modules.md#lanestatsreport)\>
+
+#### Defined in
+
+[src/matcher.class.ts:2640](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2640)
 
 ___
 
@@ -1384,7 +1418,7 @@ under-explored tags. Does not persist anything.
 
 #### Defined in
 
-[src/matcher.class.ts:1730](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1730)
+[src/matcher.class.ts:1772](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1772)
 
 ___
 
@@ -1407,7 +1441,7 @@ Requires `enableLearning` and `enableAutoRoutingWeights`.
 
 #### Defined in
 
-[src/matcher.class.ts:1716](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1716)
+[src/matcher.class.ts:1758](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1758)
 
 ___
 
@@ -1431,7 +1465,7 @@ Null when there is none.
 
 #### Defined in
 
-[src/matcher.class.ts:901](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L901)
+[src/matcher.class.ts:905](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L905)
 
 ___
 
@@ -1453,7 +1487,7 @@ The learning context of one specific attempt, by decision id.
 
 #### Defined in
 
-[src/matcher.class.ts:907](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L907)
+[src/matcher.class.ts:911](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L911)
 
 ___
 
@@ -1475,7 +1509,7 @@ The archived episode of the most recent closed attempt for an assignment.
 
 #### Defined in
 
-[src/matcher.class.ts:913](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L913)
+[src/matcher.class.ts:917](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L917)
 
 ___
 
@@ -1491,7 +1525,7 @@ Get the learned model weights (feature -> weight).
 
 #### Defined in
 
-[src/matcher.class.ts:858](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L858)
+[src/matcher.class.ts:862](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L862)
 
 ___
 
@@ -1507,7 +1541,7 @@ Current runtime shadow mode state.
 
 #### Defined in
 
-[src/matcher.class.ts:976](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L976)
+[src/matcher.class.ts:980](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L980)
 
 ___
 
@@ -1523,7 +1557,36 @@ Get aggregate learning statistics (decisions, rewards, average reward).
 
 #### Defined in
 
-[src/matcher.class.ts:866](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L866)
+[src/matcher.class.ts:870](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L870)
+
+___
+
+### getOldestQueuedInLane
+
+▸ **getOldestQueuedInLane**(`tag`, `options?`): `Promise`\<\{ `id`: `string` ; `waitingMs`: `number`  }[]\>
+
+The oldest queued assignments in one lane (tag), oldest first — what a
+lane view lists under "waiting longest". Walks the wait-clock index from
+the oldest end and keeps assignments still queued under `tag`, reading
+at most `scanLimit` entries so a deep, mixed queue stays bounded; a lane
+whose work is all younger than that returns fewer (possibly none).
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `tag` | `string` |
+| `options` | `Object` |
+| `options.limit?` | `number` |
+| `options.scanLimit?` | `number` |
+
+#### Returns
+
+`Promise`\<\{ `id`: `string` ; `waitingMs`: `number`  }[]\>
+
+#### Defined in
+
+[src/matcher.class.ts:2716](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2716)
 
 ___
 
@@ -1540,7 +1603,7 @@ exhausted under `onExhausted: 'park'` — nobody answered, all the way up.
 
 #### Defined in
 
-[src/matcher.class.ts:6242](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6242)
+[src/matcher.class.ts:6940](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6940)
 
 ___
 
@@ -1556,7 +1619,7 @@ IDs of all currently paused users.
 
 #### Defined in
 
-[src/matcher.class.ts:2466](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2466)
+[src/matcher.class.ts:2518](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2518)
 
 ___
 
@@ -1582,7 +1645,7 @@ hydrate only the top-N longest-pending assignments instead of every one.
 
 #### Defined in
 
-[src/matcher.class.ts:2584](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2584)
+[src/matcher.class.ts:2748](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2748)
 
 ___
 
@@ -1602,7 +1665,7 @@ accept or removal.
 
 #### Defined in
 
-[src/matcher.class.ts:2524](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2524)
+[src/matcher.class.ts:2576](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2576)
 
 ___
 
@@ -1624,7 +1687,7 @@ One recurring template with its clock, or null.
 
 #### Defined in
 
-[src/matcher.class.ts:6337](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6337)
+[src/matcher.class.ts:7035](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7035)
 
 ___
 
@@ -1641,7 +1704,7 @@ Dead Letter Queue size, and Redis health status.
 
 #### Defined in
 
-[src/matcher.class.ts:789](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L789)
+[src/matcher.class.ts:793](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L793)
 
 ___
 
@@ -1658,7 +1721,7 @@ the scheduled sweep to activate them.
 
 #### Defined in
 
-[src/matcher.class.ts:6252](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6252)
+[src/matcher.class.ts:6950](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6950)
 
 ___
 
@@ -1681,7 +1744,7 @@ Means are computed from sum/count pairs; 0 when no data.
 
 #### Defined in
 
-[src/matcher.class.ts:634](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L634)
+[src/matcher.class.ts:638](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L638)
 
 ___
 
@@ -1703,7 +1766,35 @@ The booking held against an assignment, if any.
 
 #### Defined in
 
-[src/matcher.class.ts:5833](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5833)
+[src/matcher.class.ts:6531](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6531)
+
+___
+
+### getStalledWorkflowRuns
+
+▸ **getStalledWorkflowRuns**(`idleMs`, `limit?`): `Promise`\<[`WorkflowInstance`](../interfaces/WorkflowInstance.md)[]\>
+
+Active workflow runs nothing has happened to for at least `idleMs`,
+oldest first. A step without `timeoutMs` waits for as long as its work
+does; poll this to find runs that have waited too long (their work was
+removed, the person they were aimed at left, nobody is eligible) and
+decide what to do with them — `cancelWorkflow()` is the engine's only
+intervention; restarting is a new run.
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `idleMs` | `number` |
+| `limit?` | `number` |
+
+#### Returns
+
+`Promise`\<[`WorkflowInstance`](../interfaces/WorkflowInstance.md)[]\>
+
+#### Defined in
+
+[src/matcher.class.ts:5705](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5705)
 
 ___
 
@@ -1726,7 +1817,7 @@ Get one stored user as last written by addUser (including the injected
 
 #### Defined in
 
-[src/matcher.class.ts:2333](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2333)
+[src/matcher.class.ts:2385](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2385)
 
 ___
 
@@ -1750,7 +1841,7 @@ before `removeUser` hands all of it back.
 
 #### Defined in
 
-[src/matcher.class.ts:2284](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2284)
+[src/matcher.class.ts:2336](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2336)
 
 ___
 
@@ -1773,7 +1864,7 @@ Order-preserving workload summaries for a known set of user ids
 
 #### Defined in
 
-[src/matcher.class.ts:2392](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2392)
+[src/matcher.class.ts:2444](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2444)
 
 ___
 
@@ -1789,7 +1880,7 @@ All stored users. The pool is small by design; for load metadata see getQueueSta
 
 #### Defined in
 
-[src/matcher.class.ts:2350](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2350)
+[src/matcher.class.ts:2402](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2402)
 
 ___
 
@@ -1819,7 +1910,7 @@ that is not configured either).
 
 #### Defined in
 
-[src/matcher.class.ts:2379](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2379)
+[src/matcher.class.ts:2431](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2431)
 
 ___
 
@@ -1841,7 +1932,7 @@ Get a workflow definition by ID.
 
 #### Defined in
 
-[src/matcher.class.ts:4964](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L4964)
+[src/matcher.class.ts:5603](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5603)
 
 ___
 
@@ -1863,7 +1954,7 @@ Get a workflow instance by ID.
 
 #### Defined in
 
-[src/matcher.class.ts:5019](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5019)
+[src/matcher.class.ts:5658](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5658)
 
 ___
 
@@ -1885,7 +1976,7 @@ Get a workflow instance with its snapshot definition.
 
 #### Defined in
 
-[src/matcher.class.ts:5027](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5027)
+[src/matcher.class.ts:5666](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5666)
 
 ___
 
@@ -1902,7 +1993,7 @@ queue depth, DLQ size, and event stream statistics.
 
 #### Defined in
 
-[src/matcher.class.ts:5169](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5169)
+[src/matcher.class.ts:5822](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5822)
 
 ___
 
@@ -1933,7 +2024,7 @@ back to them.
 
 #### Defined in
 
-[src/matcher.class.ts:5894](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5894)
+[src/matcher.class.ts:6592](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6592)
 
 ___
 
@@ -1950,7 +2041,7 @@ Returns true if Redis is healthy, false otherwise
 
 #### Defined in
 
-[src/matcher.class.ts:814](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L814)
+[src/matcher.class.ts:818](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L818)
 
 ___
 
@@ -1966,7 +2057,7 @@ Whether the automatic learned-weights sync tick is running.
 
 #### Defined in
 
-[src/matcher.class.ts:1943](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1943)
+[src/matcher.class.ts:1985](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1985)
 
 ___
 
@@ -1982,7 +2073,7 @@ Current runtime decision-trace persistence state.
 
 #### Defined in
 
-[src/matcher.class.ts:1067](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1067)
+[src/matcher.class.ts:1071](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1071)
 
 ___
 
@@ -1998,7 +2089,7 @@ Current runtime fair-tiebreaker state.
 
 #### Defined in
 
-[src/matcher.class.ts:990](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L990)
+[src/matcher.class.ts:994](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L994)
 
 ___
 
@@ -2014,7 +2105,7 @@ Whether the maintenance tick is currently running.
 
 #### Defined in
 
-[src/matcher.class.ts:6704](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6704)
+[src/matcher.class.ts:7402](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7402)
 
 ___
 
@@ -2036,7 +2127,7 @@ Whether a user is currently paused.
 
 #### Defined in
 
-[src/matcher.class.ts:2460](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2460)
+[src/matcher.class.ts:2512](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2512)
 
 ___
 
@@ -2052,7 +2143,7 @@ Every recurring template with its clock, soonest next occurrence first.
 
 #### Defined in
 
-[src/matcher.class.ts:6344](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6344)
+[src/matcher.class.ts:7042](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7042)
 
 ___
 
@@ -2068,7 +2159,7 @@ List all registered workflow definitions.
 
 #### Defined in
 
-[src/matcher.class.ts:4972](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L4972)
+[src/matcher.class.ts:5611](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5611)
 
 ___
 
@@ -2092,7 +2183,7 @@ cursor from the previous page's `nextCursor`.
 
 #### Defined in
 
-[src/matcher.class.ts:5045](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5045)
+[src/matcher.class.ts:5684](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5684)
 
 ___
 
@@ -2116,7 +2207,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:4155](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L4155)
+[src/matcher.class.ts:4705](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L4705)
 
 ___
 
@@ -2144,7 +2235,7 @@ false when the user is not in the pool (nothing is recorded)
 
 #### Defined in
 
-[src/matcher.class.ts:2424](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2424)
+[src/matcher.class.ts:2476](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2476)
 
 ___
 
@@ -2171,7 +2262,7 @@ matches what `explainMatch()` would report if the assignment were added.
 
 #### Defined in
 
-[src/matcher.class.ts:1324](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1324)
+[src/matcher.class.ts:1345](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1345)
 
 ___
 
@@ -2199,7 +2290,7 @@ No-op, reporting zero, when no retention window is configured.
 
 #### Defined in
 
-[src/matcher.class.ts:6522](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6522)
+[src/matcher.class.ts:7220](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7220)
 
 ___
 
@@ -2221,7 +2312,7 @@ fresh completion clock on its next accept.
 
 #### Defined in
 
-[src/matcher.class.ts:5356](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5356)
+[src/matcher.class.ts:6054](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6054)
 
 ___
 
@@ -2238,7 +2329,7 @@ only the number of expired assignments.
 
 #### Defined in
 
-[src/matcher.class.ts:5342](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5342)
+[src/matcher.class.ts:6040](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6040)
 
 ___
 
@@ -2255,7 +2346,7 @@ Should be called periodically.
 
 #### Defined in
 
-[src/matcher.class.ts:5077](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5077)
+[src/matcher.class.ts:5729](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5729)
 
 ___
 
@@ -2278,7 +2369,7 @@ IDs of users that were removed
 
 #### Defined in
 
-[src/matcher.class.ts:6763](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6763)
+[src/matcher.class.ts:7461](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7461)
 
 ___
 
@@ -2304,7 +2395,7 @@ so re-materializing a slot that already landed is an idempotent re-add.
 
 #### Defined in
 
-[src/matcher.class.ts:6365](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6365)
+[src/matcher.class.ts:7063](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7063)
 
 ___
 
@@ -2331,7 +2422,7 @@ time, so `oldestWaitingMs` measures the work item and not the tier.
 
 #### Defined in
 
-[src/matcher.class.ts:5188](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5188)
+[src/matcher.class.ts:5841](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5841)
 
 ___
 
@@ -2352,7 +2443,7 @@ replicas skip entries another sweep already took.
 
 #### Defined in
 
-[src/matcher.class.ts:5556](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5556)
+[src/matcher.class.ts:6254](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6254)
 
 ___
 
@@ -2371,7 +2462,7 @@ holds it.
 
 #### Defined in
 
-[src/matcher.class.ts:5458](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5458)
+[src/matcher.class.ts:6156](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6156)
 
 ___
 
@@ -2399,7 +2490,7 @@ offered anything and nobody chose.
 
 #### Defined in
 
-[src/matcher.class.ts:6151](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6151)
+[src/matcher.class.ts:6849](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6849)
 
 ___
 
@@ -2423,7 +2514,7 @@ running `startOrchestrator()`'s dedicated blocking loop per instance.
 
 #### Defined in
 
-[src/matcher.class.ts:5087](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5087)
+[src/matcher.class.ts:5739](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5739)
 
 ___
 
@@ -2446,7 +2537,7 @@ ago, including registry, per-user, and index entries.
 
 #### Defined in
 
-[src/matcher.class.ts:5160](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5160)
+[src/matcher.class.ts:5813](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5813)
 
 ___
 
@@ -2468,7 +2559,7 @@ Publish a workflow event to the Redis Stream.
 
 #### Defined in
 
-[src/matcher.class.ts:5095](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5095)
+[src/matcher.class.ts:5747](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5747)
 
 ___
 
@@ -2501,7 +2592,7 @@ about a fortnight out.
 
 #### Defined in
 
-[src/matcher.class.ts:6018](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6018)
+[src/matcher.class.ts:6716](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6716)
 
 ___
 
@@ -2515,7 +2606,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:728](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L728)
+[src/matcher.class.ts:732](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L732)
 
 ___
 
@@ -2546,7 +2637,7 @@ Returns false when no learning context exists for the assignment.
 
 #### Defined in
 
-[src/matcher.class.ts:925](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L925)
+[src/matcher.class.ts:929](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L929)
 
 ___
 
@@ -2575,7 +2666,7 @@ Returns false when no decision context exists for the assignment.
 
 #### Defined in
 
-[src/matcher.class.ts:876](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L876)
+[src/matcher.class.ts:880](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L880)
 
 ___
 
@@ -2600,7 +2691,7 @@ back to the executeMachineTask host hook.
 
 #### Defined in
 
-[src/matcher.class.ts:5134](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5134)
+[src/matcher.class.ts:5786](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5786)
 
 ___
 
@@ -2622,7 +2713,7 @@ Register a new workflow definition.
 
 #### Defined in
 
-[src/matcher.class.ts:4956](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L4956)
+[src/matcher.class.ts:5595](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5595)
 
 ___
 
@@ -2643,7 +2734,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:4636](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L4636)
+[src/matcher.class.ts:5244](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5244)
 
 ___
 
@@ -2671,7 +2762,7 @@ row nobody clears goes on blocking that worker's 14:00 forever.
 
 #### Defined in
 
-[src/matcher.class.ts:5851](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5851)
+[src/matcher.class.ts:6549](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L6549)
 
 ___
 
@@ -2699,7 +2790,7 @@ resumed. Returns the released assignment ids ([] when nothing was held).
 
 #### Defined in
 
-[src/matcher.class.ts:2454](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2454)
+[src/matcher.class.ts:2506](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2506)
 
 ___
 
@@ -2725,7 +2816,7 @@ Used by cancelWorkflow to clean up a run's outstanding queued/pending assignment
 
 #### Defined in
 
-[src/matcher.class.ts:2157](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2157)
+[src/matcher.class.ts:2206](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2206)
 
 ___
 
@@ -2755,7 +2846,7 @@ false when the id was not a recurring template
 
 #### Defined in
 
-[src/matcher.class.ts:6312](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6312)
+[src/matcher.class.ts:7010](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7010)
 
 ___
 
@@ -2784,7 +2875,7 @@ nobody else could complete it, and the one person who could was gone.
 
 #### Defined in
 
-[src/matcher.class.ts:2259](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2259)
+[src/matcher.class.ts:2308](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2308)
 
 ___
 
@@ -2806,7 +2897,7 @@ Replay a Dead Letter Queue event.
 
 #### Defined in
 
-[src/matcher.class.ts:752](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L752)
+[src/matcher.class.ts:756](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L756)
 
 ___
 
@@ -2822,7 +2913,7 @@ Reset the learned model weights and statistics.
 
 #### Defined in
 
-[src/matcher.class.ts:959](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L959)
+[src/matcher.class.ts:963](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L963)
 
 ___
 
@@ -2847,7 +2938,37 @@ false when the user was not paused
 
 #### Defined in
 
-[src/matcher.class.ts:2438](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2438)
+[src/matcher.class.ts:2490](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2490)
+
+___
+
+### returnAcceptedToPending
+
+▸ **returnAcceptedToPending**(`userId`, `assignmentId`): `Promise`\<`boolean`\>
+
+Undo an acceptance: the worker who accepted the task gets it back as a
+pending offer of their own. Nothing is refused or requeued for others, so
+unlike `rejectAssignment` it works on accepted work, and the worker is not
+barred from taking it again. Emits `released` (`reassigned`) for the
+worker, then `pending` — the same events and storage changes as handing
+accepted work to somebody else, with the owner on both ends.
+
+Only the accepting worker may do this; anyone else throws.
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `userId` | `string` |
+| `assignmentId` | `string` |
+
+#### Returns
+
+`Promise`\<`boolean`\>
+
+#### Defined in
+
+[src/matcher.class.ts:5232](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5232)
 
 ___
 
@@ -2873,7 +2994,7 @@ Returns reverted user ids.
 
 #### Defined in
 
-[src/matcher.class.ts:1876](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1876)
+[src/matcher.class.ts:1918](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1918)
 
 ___
 
@@ -2901,7 +3022,7 @@ call `startMaintenance()` once and forget about it.
 
 #### Defined in
 
-[src/matcher.class.ts:6587](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6587)
+[src/matcher.class.ts:7285](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7285)
 
 ___
 
@@ -2922,7 +3043,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:2810](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2810)
+[src/matcher.class.ts:2974](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2974)
 
 ___
 
@@ -2943,7 +3064,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:2851](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2851)
+[src/matcher.class.ts:3015](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L3015)
 
 ___
 
@@ -2967,7 +3088,7 @@ flight keeps the value it started with).
 
 #### Defined in
 
-[src/matcher.class.ts:1062](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1062)
+[src/matcher.class.ts:1066](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1066)
 
 ___
 
@@ -2990,7 +3111,7 @@ See `MatcherOptions.enableFairTiebreaker` for what this changes.
 
 #### Defined in
 
-[src/matcher.class.ts:985](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L985)
+[src/matcher.class.ts:989](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L989)
 
 ___
 
@@ -3014,7 +3135,7 @@ for what each mode does.
 
 #### Defined in
 
-[src/matcher.class.ts:999](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L999)
+[src/matcher.class.ts:1003](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1003)
 
 ___
 
@@ -3041,7 +3162,7 @@ overrides `enableFairTiebreaker`. See `MatcherOptions` for each field.
 
 #### Defined in
 
-[src/matcher.class.ts:1011](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1011)
+[src/matcher.class.ts:1015](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1015)
 
 ___
 
@@ -3066,7 +3187,7 @@ Toggle learning shadow mode at runtime without losing model/state.
 
 #### Defined in
 
-[src/matcher.class.ts:970](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L970)
+[src/matcher.class.ts:974](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L974)
 
 ___
 
@@ -3088,7 +3209,7 @@ Set the OpenTelemetry tracer instance.
 
 #### Defined in
 
-[src/matcher.class.ts:1975](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1975)
+[src/matcher.class.ts:2017](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2017)
 
 ___
 
@@ -3112,7 +3233,7 @@ Use `startMaintenance()`, which also sweeps workflow step timeouts.
 
 #### Defined in
 
-[src/matcher.class.ts:6725](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6725)
+[src/matcher.class.ts:7423](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7423)
 
 ___
 
@@ -3134,7 +3255,7 @@ Start the automatic learned-weights sync tick. Idempotent.
 
 #### Defined in
 
-[src/matcher.class.ts:1920](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1920)
+[src/matcher.class.ts:1962](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1962)
 
 ___
 
@@ -3154,7 +3275,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:6852](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6852)
+[src/matcher.class.ts:7553](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7553)
 
 ___
 
@@ -3177,7 +3298,7 @@ different options replaces the first.
 
 #### Defined in
 
-[src/matcher.class.ts:6676](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6676)
+[src/matcher.class.ts:7374](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7374)
 
 ___
 
@@ -3194,7 +3315,7 @@ This listens to the event stream and processes workflow transitions.
 
 #### Defined in
 
-[src/matcher.class.ts:5116](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5116)
+[src/matcher.class.ts:5768](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5768)
 
 ___
 
@@ -3218,7 +3339,7 @@ Start a new workflow instance for a user.
 
 #### Defined in
 
-[src/matcher.class.ts:5007](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5007)
+[src/matcher.class.ts:5646](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5646)
 
 ___
 
@@ -3232,7 +3353,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:6732](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6732)
+[src/matcher.class.ts:7430](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7430)
 
 ___
 
@@ -3248,7 +3369,7 @@ Stop the automatic learned-weights sync tick. Safe when not started.
 
 #### Defined in
 
-[src/matcher.class.ts:1935](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1935)
+[src/matcher.class.ts:1977](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1977)
 
 ___
 
@@ -3262,7 +3383,7 @@ ___
 
 #### Defined in
 
-[src/matcher.class.ts:6859](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6859)
+[src/matcher.class.ts:7560](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7560)
 
 ___
 
@@ -3278,7 +3399,7 @@ Stop the periodic maintenance tick. Safe to call when not started.
 
 #### Defined in
 
-[src/matcher.class.ts:6695](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6695)
+[src/matcher.class.ts:7393](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7393)
 
 ___
 
@@ -3294,7 +3415,7 @@ Stop the workflow orchestrator.
 
 #### Defined in
 
-[src/matcher.class.ts:5124](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5124)
+[src/matcher.class.ts:5776](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5776)
 
 ___
 
@@ -3334,7 +3455,7 @@ Returns the applied weights per user id.
 
 #### Defined in
 
-[src/matcher.class.ts:1779](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L1779)
+[src/matcher.class.ts:1821](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L1821)
 
 ___
 
@@ -3358,7 +3479,7 @@ and rejectAssignment; consumers can also call it directly as a heartbeat.
 
 #### Defined in
 
-[src/matcher.class.ts:6748](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6748)
+[src/matcher.class.ts:7446](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7446)
 
 ___
 
@@ -3382,7 +3503,7 @@ Returns the number of samples applied.
 
 #### Defined in
 
-[src/matcher.class.ts:951](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L951)
+[src/matcher.class.ts:955](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L955)
 
 ___
 
@@ -3402,7 +3523,7 @@ automatically after event processing and on the reclaim interval when
 
 #### Defined in
 
-[src/matcher.class.ts:5107](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L5107)
+[src/matcher.class.ts:5759](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L5759)
 
 ___
 
@@ -3439,7 +3560,7 @@ false when the id was not parked
 
 #### Defined in
 
-[src/matcher.class.ts:6463](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L6463)
+[src/matcher.class.ts:7161](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L7161)
 
 ___
 
@@ -3501,7 +3622,7 @@ if (result?.requeued) {
 
 #### Defined in
 
-[src/matcher.class.ts:2948](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2948)
+[src/matcher.class.ts:3112](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L3112)
 
 ___
 
@@ -3529,7 +3650,7 @@ starting a run that targets 'initiator'.
 
 #### Defined in
 
-[src/matcher.class.ts:2344](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L2344)
+[src/matcher.class.ts:2396](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L2396)
 
 ___
 
@@ -3545,4 +3666,4 @@ Wait until the matcher has connected and initialized workflow internals.
 
 #### Defined in
 
-[src/matcher.class.ts:687](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/matcher.class.ts#L687)
+[src/matcher.class.ts:691](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/matcher.class.ts#L691)

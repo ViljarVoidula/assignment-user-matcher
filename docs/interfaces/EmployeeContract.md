@@ -28,7 +28,7 @@ Last day the contract runs; shifts after it are ineligible. Pro-rates the total 
 
 #### Defined in
 
-[src/scheduling/types.ts:165](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L165)
+[src/scheduling/types.ts:169](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L169)
 
 ___
 
@@ -44,7 +44,7 @@ rejects the input rather than guess a working week. Ignored when
 
 #### Defined in
 
-[src/scheduling/types.ts:147](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L147)
+[src/scheduling/types.ts:151](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L151)
 
 ___
 
@@ -54,7 +54,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/types.ts:132](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L132)
+[src/scheduling/types.ts:136](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L136)
 
 ___
 
@@ -66,7 +66,7 @@ Day-count contracts: maximum working days in the period (e.g. FR forfait jours).
 
 #### Defined in
 
-[src/scheduling/types.ts:149](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L149)
+[src/scheduling/types.ts:153](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L153)
 
 ___
 
@@ -76,7 +76,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/types.ts:152](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L152)
+[src/scheduling/types.ts:156](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L156)
 
 ___
 
@@ -88,7 +88,7 @@ Hard bounds over the period, in minutes.
 
 #### Defined in
 
-[src/scheduling/types.ts:151](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L151)
+[src/scheduling/types.ts:155](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L155)
 
 ___
 
@@ -110,7 +110,7 @@ not a contract total.
 
 #### Defined in
 
-[src/scheduling/types.ts:179](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L179)
+[src/scheduling/types.ts:183](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L183)
 
 ___
 
@@ -129,7 +129,7 @@ there all month.
 
 #### Defined in
 
-[src/scheduling/types.ts:163](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L163)
+[src/scheduling/types.ts:167](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L167)
 
 ___
 
@@ -144,4 +144,4 @@ towards. Takes precedence over `fte`.
 
 #### Defined in
 
-[src/scheduling/types.ts:139](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L139)
+[src/scheduling/types.ts:143](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L143)

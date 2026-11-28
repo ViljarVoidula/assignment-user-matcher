@@ -4,8 +4,8 @@
 
 Resolves wall-clock times in one IANA zone to period minutes and back.
 
-Construct once per solve and share it: each instance memoizes the per-day UTC
-offset, so repeated conversions cost a map lookup rather than an `Intl` call.
+Construct once per solve and share it: each instance memoizes every wall-clock
+instant it resolves, so repeated conversions cost a map lookup rather than an `Intl` call.
 
 ## Table of contents
 
@@ -28,6 +28,7 @@ offset, so repeated conversions cost a map lookup rather than an `Intl` call.
 - [dayIndexOfMinute](PeriodClock.md#dayindexofminute)
 - [dayStartMinutes](PeriodClock.md#daystartminutes)
 - [fromEpochMs](PeriodClock.md#fromepochms)
+- [localTimeOf](PeriodClock.md#localtimeof)
 - [minutesInClockRange](PeriodClock.md#minutesinclockrange)
 - [parseDateTime](PeriodClock.md#parsedatetime)
 - [toEpochMs](PeriodClock.md#toepochms)
@@ -55,7 +56,7 @@ offset, so repeated conversions cost a map lookup rather than an `Intl` call.
 
 #### Defined in
 
-[src/scheduling/time.ts:53](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L53)
+[src/scheduling/time.ts:61](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L61)
 
 ## Properties
 
@@ -65,7 +66,7 @@ offset, so repeated conversions cost a map lookup rather than an `Intl` call.
 
 #### Defined in
 
-[src/scheduling/time.ts:45](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L45)
+[src/scheduling/time.ts:45](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L45)
 
 ___
 
@@ -75,7 +76,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/time.ts:43](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L43)
+[src/scheduling/time.ts:43](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L43)
 
 ___
 
@@ -85,7 +86,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/time.ts:44](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L44)
+[src/scheduling/time.ts:44](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L44)
 
 ## Methods
 
@@ -110,7 +111,7 @@ callers that need to union several bands rather than total one.
 
 #### Defined in
 
-[src/scheduling/time.ts:186](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L186)
+[src/scheduling/time.ts:224](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L224)
 
 ___
 
@@ -132,7 +133,7 @@ ISO date `offset` days after the period start.
 
 #### Defined in
 
-[src/scheduling/time.ts:84](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L84)
+[src/scheduling/time.ts:99](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L99)
 
 ___
 
@@ -154,7 +155,7 @@ The ISO date a period minute falls on.
 
 #### Defined in
 
-[src/scheduling/time.ts:137](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L137)
+[src/scheduling/time.ts:154](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L154)
 
 ___
 
@@ -176,7 +177,7 @@ Day index of an ISO date relative to the period start; negative before it.
 
 #### Defined in
 
-[src/scheduling/time.ts:78](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L78)
+[src/scheduling/time.ts:86](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L86)
 
 ___
 
@@ -203,7 +204,7 @@ correct or off by one; the two guards settle it.
 
 #### Defined in
 
-[src/scheduling/time.ts:221](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L221)
+[src/scheduling/time.ts:259](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L259)
 
 ___
 
@@ -226,7 +227,7 @@ midnight on `dayIndex` — 1440 per day except across a DST transition.
 
 #### Defined in
 
-[src/scheduling/time.ts:124](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L124)
+[src/scheduling/time.ts:144](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L144)
 
 ___
 
@@ -248,7 +249,37 @@ Period minutes for an absolute UTC epoch instant.
 
 #### Defined in
 
-[src/scheduling/time.ts:159](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L159)
+[src/scheduling/time.ts:197](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L197)
+
+___
+
+### localTimeOf
+
+▸ **localTimeOf**(`epochMs`): `Object`
+
+What a clock on the wall shows at an absolute instant: the local date and
+the minute of that day. On a fall-back night two instants an hour apart
+both read 03:00; on a spring-forward night 03:00 never shows. Costs one
+`Intl` call — callers on a hot path use it only on transition days.
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `epochMs` | `number` |
+
+#### Returns
+
+`Object`
+
+| Name | Type |
+| :------ | :------ |
+| `date` | `string` |
+| `minuteOfDay` | `number` |
+
+#### Defined in
+
+[src/scheduling/time.ts:187](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L187)
 
 ___
 
@@ -277,7 +308,7 @@ both need "how much of this shift was inside that clock window", not
 
 #### Defined in
 
-[src/scheduling/time.ts:177](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L177)
+[src/scheduling/time.ts:215](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L215)
 
 ___
 
@@ -301,7 +332,7 @@ Resolve a local date-time or an ISO instant with an explicit UTC offset.
 
 #### Defined in
 
-[src/scheduling/time.ts:101](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L101)
+[src/scheduling/time.ts:121](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L121)
 
 ___
 
@@ -328,7 +359,7 @@ start would reintroduce exactly the DST error the clock exists to avoid.
 
 #### Defined in
 
-[src/scheduling/time.ts:154](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L154)
+[src/scheduling/time.ts:177](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L177)
 
 ___
 
@@ -350,7 +381,7 @@ ISO 8601 instant for a period minute, in UTC.
 
 #### Defined in
 
-[src/scheduling/time.ts:164](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L164)
+[src/scheduling/time.ts:202](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L202)
 
 ___
 
@@ -379,7 +410,7 @@ midnight, not 6.
 
 #### Defined in
 
-[src/scheduling/time.ts:96](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L96)
+[src/scheduling/time.ts:116](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L116)
 
 ___
 
@@ -401,4 +432,4 @@ ISO weekday of a period minute: 1 (Mon) .. 7 (Sun).
 
 #### Defined in
 
-[src/scheduling/time.ts:142](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/time.ts#L142)
+[src/scheduling/time.ts:159](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/time.ts#L159)

@@ -29,7 +29,7 @@ Minutes payable when an assignment is cancelled late (NL pays the called hours).
 
 #### Defined in
 
-[src/scheduling/types.ts:616](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L616)
+[src/scheduling/types.ts:620](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L620)
 
 ___
 
@@ -41,7 +41,7 @@ After this deadline, cancelling owes compensation.
 
 #### Defined in
 
-[src/scheduling/types.ts:614](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L614)
+[src/scheduling/types.ts:618](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L618)
 
 ___
 
@@ -53,7 +53,7 @@ Whether a published roster may be changed at all. Finland requires consent or ca
 
 #### Defined in
 
-[src/scheduling/types.ts:618](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L618)
+[src/scheduling/types.ts:622](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L622)
 
 ___
 
@@ -65,7 +65,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/types.ts:612](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L612)
+[src/scheduling/types.ts:616](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L616)
 
 ___
 
@@ -77,4 +77,4 @@ The reference hours and days within which work may be required at all.
 
 #### Defined in
 
-[src/scheduling/types.ts:610](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L610)
+[src/scheduling/types.ts:614](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L614)

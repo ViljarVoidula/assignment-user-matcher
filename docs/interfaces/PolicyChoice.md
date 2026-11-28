@@ -29,7 +29,7 @@ Size of the admissible set at that step
 
 #### Defined in
 
-[src/learning/policy.ts:24](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/learning/policy.ts#L24)
+[src/learning/policy.ts:24](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/learning/policy.ts#L24)
 
 ___
 
@@ -41,7 +41,7 @@ True when the step took the exploratory branch
 
 #### Defined in
 
-[src/learning/policy.ts:26](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/learning/policy.ts#L26)
+[src/learning/policy.ts:26](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/learning/policy.ts#L26)
 
 ___
 
@@ -51,7 +51,7 @@ ___
 
 #### Defined in
 
-[src/learning/policy.ts:20](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/learning/policy.ts#L20)
+[src/learning/policy.ts:20](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/learning/policy.ts#L20)
 
 ___
 
@@ -63,4 +63,4 @@ Probability of this item being chosen at the step it was chosen
 
 #### Defined in
 
-[src/learning/policy.ts:22](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/learning/policy.ts#L22)
+[src/learning/policy.ts:22](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/learning/policy.ts#L22)
