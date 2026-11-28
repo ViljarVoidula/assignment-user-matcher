@@ -858,8 +858,14 @@ type Options = {
     // Left undefined, the 'balanced' / 'spread-work' presets default it to a
     // team-relative guardrail - max(maxUserBacklogSize, 2x the team's average
     // grants in the window), recomputed each pass, so it adapts to any
-    // deployment's volume. Set a number to pin the ceiling, or Infinity to
-    // disable the window cap entirely.
+    // deployment's volume. The guardrail only redirects work, it never holds
+    // it back: a user at it still receives, within their backlog limit, any
+    // work that nobody under it could take in that pass - work only they are
+    // eligible for, or work left over because everyone under the cap is at
+    // their backlog limit. So specialists are never left idle beside queued
+    // work only they can do.
+    // Set a number to pin a hard ceiling, or Infinity to disable the window
+    // cap entirely.
     fairnessMaxPerWindow?: number; // Default: auto for 'balanced'/'spread-work', else disabled
     fairnessWindowMs?: number; // Default: 3600000 (one hour)
 

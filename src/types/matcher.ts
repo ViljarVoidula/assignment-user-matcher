@@ -1393,9 +1393,14 @@ export type MatcherOptions = {
      * When left undefined, the `'balanced'` / `'spread-work'` presets supply
      * a team-relative guardrail automatically: `max(maxUserBacklogSize,
      * 2 x the team's average grants in the window)`, recomputed each pass, so
-     * it adapts to any deployment's volume without configuration. Set an
-     * explicit number to pin the ceiling, or `Infinity` to disable the
-     * window cap entirely.
+     * it adapts to any deployment's volume without configuration. Unlike an
+     * explicit cap, this guardrail only redirects work and never holds it
+     * back: a user at it still receives, within their backlog limit, any work
+     * that no user under it could take in the same pass — work only they are
+     * eligible for, or work left over because every user under the cap is at
+     * their backlog limit. Specialists whose work nobody else can do are
+     * therefore never left idle beside it. Set an explicit number to pin a hard
+     * ceiling, or `Infinity` to disable the window cap entirely.
      */
     fairnessMaxPerWindow?: number;
     /**

@@ -4147,7 +4147,10 @@ export default class AssignmentMatcher implements WorkflowHost {
                         candidates: { userAssignments: [], selected: [], workflowTargetedCount: 0 },
                     };
                 }
-                if (windowRemaining <= 0) {
+                // Only an explicit cap is a hard limit. Under the preset
+                // guardrail a capped user still needs candidates: work that
+                // nobody under the cap can take falls back to them below.
+                if (windowRemaining <= 0 && !usesAutoCap) {
                     // No tag-scored grant can land this pass, so skip candidate
                     // scoring - but workflow-targeted assignments are direct
                     // handoffs that bypass the window cap and must still flow.
@@ -4233,17 +4236,21 @@ export default class AssignmentMatcher implements WorkflowHost {
         // Always built (not only when the window is active) so per-user
         // backlog caps (user.maxBacklogSize) reach arbitration too;
         // windowRemaining is Infinity when the window is inactive.
-        const maxByUser = new Map(
-            perUser.map(({ user, backlog, windowRemaining, candidates }) => [
-                user.id,
-                backlog +
-                    candidates.workflowTargetedCount +
-                    Math.max(
-                        0,
-                        Math.min(this.backlogLimitFor(user) - backlog - candidates.workflowTargetedCount, windowRemaining),
-                    ),
-            ]),
-        );
+        const awardCeilings = (useWindow: boolean) =>
+            new Map(
+                perUser.map(({ user, backlog, windowRemaining, candidates }) => [
+                    user.id,
+                    backlog +
+                        candidates.workflowTargetedCount +
+                        Math.max(
+                            0,
+                            Math.min(
+                                this.backlogLimitFor(user) - backlog - candidates.workflowTargetedCount,
+                                useWindow ? windowRemaining : Infinity,
+                            ),
+                        ),
+                ]),
+            );
 
         // Arbitrate winners in memory (see arbitrateFair for the ordering:
         // best score wins, optionally load-penalized / tie-banded), then claim
@@ -4261,71 +4268,99 @@ export default class AssignmentMatcher implements WorkflowHost {
         // A fairness preset ('balanced' / 'spread-work') derives its load
         // penalty from this pass's candidate scores; explicit expert knobs
         // always win over the preset.
-        const knobs = resolveFairnessKnobs(
-            this.fairnessMode,
-            globalPairs.map((p) => p.priority),
-            { loadPenalty: this.fairnessLoadPenalty, tieBand: this.fairnessTieBand },
+        // Knobs derive from the scores of the pairs a pass can actually
+        // award: auto-capped users' pairs cannot win the primary pass, so
+        // they must not move its load penalty.
+        const knobsFor = (pairs: typeof globalPairs) =>
+            resolveFairnessKnobs(
+                this.fairnessMode,
+                pairs.map((p) => p.priority),
+                { loadPenalty: this.fairnessLoadPenalty, tieBand: this.fairnessTieBand },
+            );
+        const windowCapped = new Set(
+            usesAutoCap ? perUser.filter((u) => u.windowRemaining <= 0).map((u) => u.user.id) : [],
         );
 
         const settled = new Set<string>();
-        let remaining = globalPairs;
-        while (remaining.length > 0) {
-            const { winners, deferred } = arbitrateFair(remaining, backlogUsed, settled, {
-                maxUserBacklogSize: this.maxUserBacklogSize,
-                maxByUser,
-                loadPenalty: knobs.loadPenalty,
-                tieBand: knobs.tieBand,
-            });
+        const arbitrateAndClaim = async (
+            pairs: typeof globalPairs,
+            maxByUser: Map<string, number>,
+            knobs: ReturnType<typeof knobsFor>,
+        ) => {
+            let remaining = pairs;
+            while (remaining.length > 0) {
+                const { winners, deferred } = arbitrateFair(remaining, backlogUsed, settled, {
+                    maxUserBacklogSize: this.maxUserBacklogSize,
+                    maxByUser,
+                    loadPenalty: knobs.loadPenalty,
+                    tieBand: knobs.tieBand,
+                });
 
-            const tentative = new Map<string, { user: any; pairs: SelectedCandidate[] }>();
-            for (const w of winners) {
-                const bucket = tentative.get(w.userId) ?? { user: w.user, pairs: [] };
-                bucket.pairs.push({ id: w.id, tags: w.tags, learning: w.learning });
-                tentative.set(w.userId, bucket);
-            }
+                const tentative = new Map<string, { user: any; pairs: SelectedCandidate[] }>();
+                for (const w of winners) {
+                    const bucket = tentative.get(w.userId) ?? { user: w.user, pairs: [] };
+                    bucket.pairs.push({ id: w.id, tags: w.tags, learning: w.learning });
+                    tentative.set(w.userId, bucket);
+                }
 
-            if (tentative.size === 0) break;
+                if (tentative.size === 0) break;
 
-            let anyLost = false;
-            await Promise.all(
-                Array.from(tentative.values()).map(async ({ user, pairs }) => {
-                    const claimedIds = await this.claimSelected(user, pairs);
-                    const won = pairs.filter((p) => claimedIds.has(p.id));
-                    if (collector) {
-                        for (const p of won) traceWinners.set(p.id, user.id);
-                    }
-                    if (won.length < pairs.length) {
-                        anyLost = true;
-                        backlogUsed.set(user.id, (backlogUsed.get(user.id) ?? 0) - (pairs.length - won.length));
-                    }
-                    // Won or lost, the assignment is no longer available to anyone.
-                    for (const p of pairs) settled.add(p.id);
-                    if (won.length > 0) {
-                        const grantMulti = this.redisClient.multi();
-                        grantMulti.sAdd(
-                            this.keys.userAssignments(user.id),
-                            won.map((p) => `assignment:${p.id}`),
-                        );
-                        if (windowActive) {
-                            // Rolling-window bookkeeping: trim entries that
-                            // have aged out, record these grants, and let the
-                            // whole set expire if the user goes idle.
-                            const grantsKey = this.keys.userWindowGrants(user.id);
-                            const now = Date.now();
-                            grantMulti.zRemRangeByScore(grantsKey, '-inf', now - this.fairnessWindowMs);
-                            grantMulti.zAdd(
-                                grantsKey,
-                                won.map((p) => ({ score: now, value: `${now}:${p.id}` })),
-                            );
-                            grantMulti.pExpire(grantsKey, this.fairnessWindowMs);
+                let anyLost = false;
+                await Promise.all(
+                    Array.from(tentative.values()).map(async ({ user, pairs }) => {
+                        const claimedIds = await this.claimSelected(user, pairs);
+                        const won = pairs.filter((p) => claimedIds.has(p.id));
+                        if (collector) {
+                            for (const p of won) traceWinners.set(p.id, user.id);
                         }
-                        await grantMulti.exec();
-                    }
-                }),
-            );
+                        if (won.length < pairs.length) {
+                            anyLost = true;
+                            backlogUsed.set(user.id, (backlogUsed.get(user.id) ?? 0) - (pairs.length - won.length));
+                        }
+                        // Won or lost, the assignment is no longer available to anyone.
+                        for (const p of pairs) settled.add(p.id);
+                        if (won.length > 0) {
+                            const grantMulti = this.redisClient.multi();
+                            grantMulti.sAdd(
+                                this.keys.userAssignments(user.id),
+                                won.map((p) => `assignment:${p.id}`),
+                            );
+                            if (windowActive) {
+                                // Rolling-window bookkeeping: trim entries that
+                                // have aged out, record these grants, and let the
+                                // whole set expire if the user goes idle.
+                                const grantsKey = this.keys.userWindowGrants(user.id);
+                                const now = Date.now();
+                                grantMulti.zRemRangeByScore(grantsKey, '-inf', now - this.fairnessWindowMs);
+                                grantMulti.zAdd(
+                                    grantsKey,
+                                    won.map((p) => ({ score: now, value: `${now}:${p.id}` })),
+                                );
+                                grantMulti.pExpire(grantsKey, this.fairnessWindowMs);
+                            }
+                            await grantMulti.exec();
+                        }
+                    }),
+                );
 
-            if (!anyLost) break;
-            remaining = deferred.filter((pair) => !settled.has(pair.id));
+                if (!anyLost) break;
+                remaining = deferred.filter((pair) => !settled.has(pair.id));
+            }
+        };
+
+        const awardable = windowCapped.size > 0 ? globalPairs.filter((p) => !windowCapped.has(p.userId)) : globalPairs;
+        await arbitrateAndClaim(globalPairs, awardCeilings(true), knobsFor(awardable));
+
+        // The preset guardrail exists to move contested work to less-loaded
+        // peers, not to hold work back: it averages over the whole team, so
+        // a few specialists doing work nobody else can take reach it while
+        // everyone else sits at zero. Whatever no user under the cap could
+        // take in the pass above (no candidate, or every such user at their
+        // backlog limit) goes to capped users, within backlog limits only.
+        // An explicit fairnessMaxPerWindow stays a hard limit.
+        if (usesAutoCap) {
+            const unclaimed = globalPairs.filter((pair) => !settled.has(pair.id));
+            if (unclaimed.length > 0) await arbitrateAndClaim(unclaimed, awardCeilings(false), knobsFor(unclaimed));
         }
 
         if (collector) {
