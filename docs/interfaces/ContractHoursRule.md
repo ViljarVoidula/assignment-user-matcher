@@ -34,7 +34,7 @@ exceed their agreed hours sets it to 0.
 
 #### Defined in
 
-[src/scheduling/types.ts:465](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L465)
+[src/scheduling/types.ts:469](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L469)
 
 ___
 
@@ -48,7 +48,7 @@ other) for any employee with an `fte`.
 
 #### Defined in
 
-[src/scheduling/types.ts:453](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L453)
+[src/scheduling/types.ts:457](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L457)
 
 ___
 
@@ -61,7 +61,7 @@ total. `0` means never over contract. Omit for no hard cap.
 
 #### Defined in
 
-[src/scheduling/types.ts:458](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L458)
+[src/scheduling/types.ts:462](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L462)
 
 ___
 
@@ -75,4 +75,4 @@ objective and the result summary.
 
 #### Defined in
 
-[src/scheduling/types.ts:464](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L464)
+[src/scheduling/types.ts:468](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L468)

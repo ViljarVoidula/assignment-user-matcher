@@ -51,6 +51,7 @@
 - [Employee](interfaces/Employee.md)
 - [EmployeeContract](interfaces/EmployeeContract.md)
 - [EmployeeCost](interfaces/EmployeeCost.md)
+- [EmployeePreferenceReport](interfaces/EmployeePreferenceReport.md)
 - [EmployeeProtection](interfaces/EmployeeProtection.md)
 - [EngagementRule](interfaces/EngagementRule.md)
 - [EpsilonGreedyOptions](interfaces/EpsilonGreedyOptions.md)
@@ -88,6 +89,8 @@
 - [PaginationResult](interfaces/PaginationResult.md)
 - [ParallelBranchState](interfaces/ParallelBranchState.md)
 - [PolicyChoice](interfaces/PolicyChoice.md)
+- [PreferenceObjective](interfaces/PreferenceObjective.md)
+- [PreferenceRuleOutcome](interfaces/PreferenceRuleOutcome.md)
 - [Qualification](interfaces/Qualification.md)
 - [QueueAuditEntry](interfaces/QueueAuditEntry.md)
 - [QueueAuditOptions](interfaces/QueueAuditOptions.md)
@@ -98,6 +101,7 @@
 - [ReliabilityMetrics](interfaces/ReliabilityMetrics.md)
 - [RepairCandidate](interfaces/RepairCandidate.md)
 - [RepairResult](interfaces/RepairResult.md)
+- [ResilienceOptions](interfaces/ResilienceOptions.md)
 - [RestDayRule](interfaces/RestDayRule.md)
 - [RollingAverage](interfaces/RollingAverage.md)
 - [RuleVerdict](interfaces/RuleVerdict.md)
@@ -107,17 +111,25 @@
 - [ScheduleResult](interfaces/ScheduleResult.md)
 - [ScheduledAssignment](interfaces/ScheduledAssignment.md)
 - [SchedulingConstraint](interfaces/SchedulingConstraint.md)
+- [SearchProgress](interfaces/SearchProgress.md)
 - [SearchState](interfaces/SearchState.md)
 - [ShiftDemandOverride](interfaces/ShiftDemandOverride.md)
 - [ShiftInstance](interfaces/ShiftInstance.md)
+- [ShiftResilience](interfaces/ShiftResilience.md)
 - [ShiftTemplate](interfaces/ShiftTemplate.md)
 - [Site](interfaces/Site.md)
 - [SiteIndex](interfaces/SiteIndex.md)
+- [SkillResilience](interfaces/SkillResilience.md)
 - [SlaPolicy](interfaces/SlaPolicy.md)
 - [SlaStats](interfaces/SlaStats.md)
 - [SlotAvailability](interfaces/SlotAvailability.md)
 - [SlotBooking](interfaces/SlotBooking.md)
 - [SlotCandidate](interfaces/SlotCandidate.md)
+- [SwapCheck](interfaces/SwapCheck.md)
+- [SwapPartner](interfaces/SwapPartner.md)
+- [SwapPartnerOptions](interfaces/SwapPartnerOptions.md)
+- [SwapTrade](interfaces/SwapTrade.md)
+- [TagCover](interfaces/TagCover.md)
 - [TagRequirement](interfaces/TagRequirement.md)
 - [TimeOffEntry](interfaces/TimeOffEntry.md)
 - [TimeSlot](interfaces/TimeSlot.md)
@@ -156,6 +168,9 @@
 - [GeoMatchResult](modules.md#geomatchresult)
 - [GeoMatchingFunction](modules.md#geomatchingfunction)
 - [KeyBuilders](modules.md#keybuilders)
+- [LaneStat](modules.md#lanestat)
+- [LaneStatsOptions](modules.md#lanestatsoptions)
+- [LaneStatsReport](modules.md#lanestatsreport)
 - [LearningExplorationPolicy](modules.md#learningexplorationpolicy)
 - [LearningFeatureExtractor](modules.md#learningfeatureextractor)
 - [LearningFeatures](modules.md#learningfeatures)
@@ -175,6 +190,7 @@
 - [QueueStats](modules.md#queuestats)
 - [RecurrenceSweepResult](modules.md#recurrencesweepresult)
 - [RecurringAssignment](modules.md#recurringassignment)
+- [ResilienceTier](modules.md#resiliencetier)
 - [RetentionSweepResult](modules.md#retentionsweepresult)
 - [ScheduleSweepResult](modules.md#schedulesweepresult)
 - [Severity](modules.md#severity)
@@ -187,6 +203,7 @@
 - [UserQueryResult](modules.md#userqueryresult)
 - [UserStatusFilter](modules.md#userstatusfilter)
 - [UserSummary](modules.md#usersummary)
+- [WaitDistribution](modules.md#waitdistribution)
 - [WorkflowEngineMetrics](modules.md#workflowenginemetrics)
 - [WorkflowEventType](modules.md#workfloweventtype)
 - [WorkflowInstanceStatus](modules.md#workflowinstancestatus)
@@ -204,9 +221,11 @@
 ### Functions
 
 - [approvalWorkflow](modules.md#approvalworkflow)
+- [assessShiftResilience](modules.md#assessshiftresilience)
 - [checkCidrMatch](modules.md#checkcidrmatch)
 - [checkCompliance](modules.md#checkcompliance)
 - [checkGeoMatch](modules.md#checkgeomatch)
+- [checkSwap](modules.md#checkswap)
 - [contractedPeriodMinutes](modules.md#contractedperiodminutes)
 - [cosineSimilarity](modules.md#cosinesimilarity)
 - [createKeyBuilders](modules.md#createkeybuilders)
@@ -234,7 +253,10 @@
 - [parseIPv4](modules.md#parseipv4)
 - [parseIPv6](modules.md#parseipv6)
 - [rankCandidates](modules.md#rankcandidates)
+- [rankShiftsFor](modules.md#rankshiftsfor)
+- [rankSwapPartners](modules.md#rankswappartners)
 - [repairSchedule](modules.md#repairschedule)
+- [resilienceTier](modules.md#resiliencetier-1)
 - [resolveContractedWeeklyMinutes](modules.md#resolvecontractedweeklyminutes)
 - [solveSchedule](modules.md#solveschedule)
 - [synthesizeRoutingWeights](modules.md#synthesizeroutingweights)
@@ -266,7 +288,7 @@ One accepted (in-progress) assignment of a user, newest first.
 
 #### Defined in
 
-[src/types/matcher.ts:702](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L702)
+[src/types/matcher.ts:752](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L752)
 
 ___
 
@@ -299,7 +321,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:37](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L37)
+[src/types/matcher.ts:37](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L37)
 
 ___
 
@@ -309,7 +331,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:969](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L969)
+[src/types/matcher.ts:1028](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1028)
 
 ___
 
@@ -319,7 +341,7 @@ ___
 
 #### Defined in
 
-[src/queries/pagination.ts:6](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/queries/pagination.ts#L6)
+[src/queries/pagination.ts:6](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/queries/pagination.ts#L6)
 
 ___
 
@@ -331,7 +353,7 @@ Synthesis policy for automatic routing weights.
 
 #### Defined in
 
-[src/types/matcher.ts:2263](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2263)
+[src/types/matcher.ts:2371](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2371)
 
 ___
 
@@ -351,7 +373,7 @@ One page of `getCompletedAssignments()`.
 
 #### Defined in
 
-[src/types/matcher.ts:630](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L630)
+[src/types/matcher.ts:680](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L680)
 
 ___
 
@@ -369,7 +391,7 @@ Outcome of one `processCompletionDeadlines()` sweep.
 
 #### Defined in
 
-[src/types/matcher.ts:1166](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1166)
+[src/types/matcher.ts:1225](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1225)
 
 ___
 
@@ -379,7 +401,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/operations.ts:199](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L199)
+[src/scheduling/operations.ts:202](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L202)
 
 ___
 
@@ -399,7 +421,7 @@ Outcome of one `processResponseDeadlines()` sweep.
 
 #### Defined in
 
-[src/types/matcher.ts:1156](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1156)
+[src/types/matcher.ts:1215](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1215)
 
 ___
 
@@ -412,7 +434,7 @@ value does.
 
 #### Defined in
 
-[src/types/matcher.ts:712](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L712)
+[src/types/matcher.ts:762](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L762)
 
 ___
 
@@ -430,7 +452,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:577](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L577)
+[src/types/matcher.ts:577](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L577)
 
 ___
 
@@ -457,7 +479,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:583](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L583)
+[src/types/matcher.ts:583](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L583)
 
 ___
 
@@ -467,7 +489,65 @@ ___
 
 #### Defined in
 
-[src/utils/keys.ts:242](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/keys.ts#L242)
+[src/utils/keys.ts:255](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/keys.ts#L255)
+
+___
+
+### LaneStat
+
+Ƭ **LaneStat**: `Object`
+
+One routing tag's share of the queue, from `getLaneStats()`.
+
+#### Type declaration
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `alsoTagged` | `string`[] | Other tags seen on this lane's work, most frequent first (at most five). A task is a candidate for anyone covering *any* of its tags, so a tag nobody covers is only stuck work when nothing it travels with is covered either — this is what lets a caller tell the two apart. |
+| `oldestExact` | `boolean` | - |
+| `oldestWaitingMs` | `number` | Age in ms of the lane's oldest queued assignment. Exact when `oldestExact`; otherwise an upper bound — none of the lane's work was among the oldest sampled assignments, so its oldest is younger than the last one sampled. |
+| `queued` | `number` | Queued (not yet offered) assignments carrying this tag |
+| `tag` | `string` | - |
+
+#### Defined in
+
+[src/types/matcher.ts:622](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L622)
+
+___
+
+### LaneStatsOptions
+
+Ƭ **LaneStatsOptions**: `Object`
+
+#### Type declaration
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `oldestSampleSize?` | `number` | How many of the oldest waiting assignments to read tags for when resolving each lane's oldest age. Default 2000; clamped to 1–20000. |
+
+#### Defined in
+
+[src/types/matcher.ts:655](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L655)
+
+___
+
+### LaneStatsReport
+
+Ƭ **LaneStatsReport**: `Object`
+
+Per-tag queue depth and age, from `getLaneStats()`. Lanes are sorted deepest first.
+
+#### Type declaration
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `lanes` | [`LaneStat`](modules.md#lanestat)[] | - |
+| `sampleComplete` | `boolean` | True when the sample covered every waiting assignment, so every `oldestExact` is true |
+| `waits` | [`WaitDistribution`](modules.md#waitdistribution) | - |
+
+#### Defined in
+
+[src/types/matcher.ts:664](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L664)
 
 ___
 
@@ -479,7 +559,7 @@ Exploration policy used when selecting among eligible candidates
 
 #### Defined in
 
-[src/types/matcher.ts:2146](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2146)
+[src/types/matcher.ts:2254](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2254)
 
 ___
 
@@ -510,7 +590,7 @@ the two-argument signature keep working unchanged.
 
 #### Defined in
 
-[src/types/matcher.ts:2075](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2075)
+[src/types/matcher.ts:2183](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2183)
 
 ___
 
@@ -522,7 +602,7 @@ Sparse feature vector describing a user/assignment match context
 
 #### Defined in
 
-[src/types/matcher.ts:2029](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2029)
+[src/types/matcher.ts:2137](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2137)
 
 ___
 
@@ -534,7 +614,7 @@ Assignment lifecycle outcomes that generate learning rewards
 
 #### Defined in
 
-[src/types/matcher.ts:2023](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2023)
+[src/types/matcher.ts:2131](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2131)
 
 ___
 
@@ -554,7 +634,7 @@ How reward observations are counted into per-user/per-tag statistics.
 
 #### Defined in
 
-[src/types/matcher.ts:2140](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2140)
+[src/types/matcher.ts:2248](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2248)
 
 ___
 
@@ -574,7 +654,7 @@ Prediction targets the learning layer can model separately.
 
 #### Defined in
 
-[src/types/matcher.ts:2092](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2092)
+[src/types/matcher.ts:2200](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2200)
 
 ___
 
@@ -586,7 +666,7 @@ Reward values per lifecycle outcome
 
 #### Defined in
 
-[src/types/matcher.ts:2026](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2026)
+[src/types/matcher.ts:2134](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2134)
 
 ___
 
@@ -598,7 +678,7 @@ Named external signal values (e.g. { accuracy: 0.95, csat: 0.8 })
 
 #### Defined in
 
-[src/types/matcher.ts:2220](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2220)
+[src/types/matcher.ts:2328](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2328)
 
 ___
 
@@ -610,13 +690,13 @@ SGD update rule for the online model
 
 #### Defined in
 
-[src/types/matcher.ts:2143](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2143)
+[src/types/matcher.ts:2251](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2251)
 
 ___
 
 ### MachineTaskHandler
 
-Ƭ **MachineTaskHandler**: (`args`: \{ `definition`: [`WorkflowDefinition`](interfaces/WorkflowDefinition.md) ; `instance`: [`WorkflowInstance`](interfaces/WorkflowInstance.md) ; `step`: [`WorkflowStep`](interfaces/WorkflowStep.md)  }) => `Promise`\<`Record`\<`string`, `any`\> \| `void`\>
+Ƭ **MachineTaskHandler**: (`args`: \{ `attemptId?`: `string` ; `definition`: [`WorkflowDefinition`](interfaces/WorkflowDefinition.md) ; `instance`: [`WorkflowInstance`](interfaces/WorkflowInstance.md) ; `signal?`: `AbortSignal` ; `step`: [`WorkflowStep`](interfaces/WorkflowStep.md)  }) => `Promise`\<`Record`\<`string`, `any`\> \| `void`\>
 
 Signature for machine task handlers registered via registerMachineHandler().
 
@@ -626,12 +706,14 @@ Signature for machine task handlers registered via registerMachineHandler().
 
 ##### Parameters
 
-| Name | Type |
-| :------ | :------ |
-| `args` | `Object` |
-| `args.definition` | [`WorkflowDefinition`](interfaces/WorkflowDefinition.md) |
-| `args.instance` | [`WorkflowInstance`](interfaces/WorkflowInstance.md) |
-| `args.step` | [`WorkflowStep`](interfaces/WorkflowStep.md) |
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `args` | `Object` | - |
+| `args.attemptId?` | `string` | Id of this attempt of this step. Every retry — including the one that follows a crashed or timed-out attempt — is a new attempt with a new id, so this identifies one execution, not "this step of this run". To make an outside effect happen once per run however often the step is retried, key it on `instance.id` + `step.id` instead. |
+| `args.definition` | [`WorkflowDefinition`](interfaces/WorkflowDefinition.md) | - |
+| `args.instance` | [`WorkflowInstance`](interfaces/WorkflowInstance.md) | - |
+| `args.signal?` | `AbortSignal` | Aborted when the step's timeout fires — stop work and side effects. |
+| `args.step` | [`WorkflowStep`](interfaces/WorkflowStep.md) | - |
 
 ##### Returns
 
@@ -639,7 +721,7 @@ Signature for machine task handlers registered via registerMachineHandler().
 
 #### Defined in
 
-[src/managers/WorkflowManager.ts:42](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/managers/WorkflowManager.ts#L42)
+[src/managers/WorkflowManager.ts:43](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/managers/WorkflowManager.ts#L43)
 
 ___
 
@@ -666,7 +748,7 @@ Which sweeps `startMaintenance()` runs, and how often.
 
 #### Defined in
 
-[src/types/matcher.ts:1220](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1220)
+[src/types/matcher.ts:1279](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1279)
 
 ___
 
@@ -698,7 +780,7 @@ One pass of `runMaintenanceOnce()`. Counts are per pass, not cumulative.
 
 #### Defined in
 
-[src/types/matcher.ts:1186](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1186)
+[src/types/matcher.ts:1245](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1245)
 
 ___
 
@@ -710,13 +792,13 @@ How the winning user of a decision was arbitrated.
 
 #### Defined in
 
-[src/types/matcher.ts:803](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L803)
+[src/types/matcher.ts:862](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L862)
 
 ___
 
 ### MatchTraceReason
 
-Ƭ **MatchTraceReason**: \{ `kind`: ``"tagWeight"`` ; `pattern?`: `string` ; `tag`: `string` ; `weight`: `number`  } \| \{ `kind`: ``"defaultTag"`` ; `weight`: `number`  } \| \{ `kind`: ``"tagOverlap"`` ; `matchedTags`: `string`[] ; `overlapRatio`: `number`  } \| \{ `kind`: ``"customScore"`` ; `score`: `number`  } \| \{ `kind`: ``"veto"`` ; `pattern`: `string` ; `source?`: ``"manual"`` \| ``"learned"`` ; `tag`: `string`  } \| \{ `kind`: ``"assignmentVeto"``  } \| \{ `kind`: ``"rejectedPreviously"``  } \| \{ `kind`: ``"offerCooldown"`` ; `until`: `number`  } \| \{ `kind`: ``"noPositiveWeights"``  } \| \{ `actual`: `number` ; `kind`: ``"skillThreshold"`` ; `required`: `number` ; `skill`: `string`  } \| \{ `ip?`: `string` ; `kind`: ``"cidrMismatch"``  } \| \{ `distanceKm?`: `number` ; `kind`: ``"geoDistance"`` ; `maxDistanceKm?`: `number` ; `withinRange`: `boolean`  } \| \{ `boost`: `number` ; `kind`: ``"geoBoost"``  } \| \{ `backlog`: `number` ; `kind`: ``"backlogFull"`` ; `limit`: `number`  } \| \{ `kind`: ``"paused"``  } \| \{ `boost`: `number` ; `kind`: ``"learningBoost"`` ; `predicted`: `number` ; `shadowMode`: `boolean`  } \| \{ `kind`: ``"workflowTargeted"``  } \| \{ `force`: `boolean` ; `kind`: ``"manualAssignment"`` ; `previousOwnerId`: `string` \| ``null``  }
+Ƭ **MatchTraceReason**: \{ `kind`: ``"tagWeight"`` ; `pattern?`: `string` ; `tag`: `string` ; `weight`: `number`  } \| \{ `kind`: ``"defaultTag"`` ; `weight`: `number`  } \| \{ `kind`: ``"tagOverlap"`` ; `matchedTags`: `string`[] ; `overlapRatio`: `number`  } \| \{ `kind`: ``"customScore"`` ; `score`: `number`  } \| \{ `kind`: ``"veto"`` ; `pattern`: `string` ; `source?`: ``"manual"`` \| ``"learned"`` ; `tag`: `string`  } \| \{ `kind`: ``"assignmentVeto"``  } \| \{ `kind`: ``"rejectedPreviously"``  } \| \{ `kind`: ``"offerCooldown"`` ; `until`: `number`  } \| \{ `kind`: ``"noPositiveWeights"``  } \| \{ `actual`: `number` ; `kind`: ``"skillThreshold"`` ; `required`: `number` ; `skill`: `string`  } \| \{ `ip?`: `string` ; `kind`: ``"cidrMismatch"``  } \| \{ `distanceKm?`: `number` ; `kind`: ``"geoDistance"`` ; `maxDistanceKm?`: `number` ; `withinRange`: `boolean`  } \| \{ `boost`: `number` ; `kind`: ``"geoBoost"``  } \| \{ `backlog`: `number` ; `kind`: ``"backlogFull"`` ; `limit`: `number`  } \| \{ `auto`: `boolean` ; `grants`: `number` ; `kind`: ``"windowCap"`` ; `limit`: `number`  } \| \{ `kind`: ``"paused"``  } \| \{ `boost`: `number` ; `kind`: ``"learningBoost"`` ; `predicted`: `number` ; `shadowMode`: `boolean`  } \| \{ `kind`: ``"workflowTargeted"``  } \| \{ `force`: `boolean` ; `kind`: ``"manualAssignment"`` ; `previousOwnerId`: `string` \| ``null``  }
 
 One factor that contributed to (or excluded) a candidate in a routing
 decision. Discriminated on `kind` so consumers can render/aggregate without
@@ -725,7 +807,7 @@ the rule that fired and the values it compared.
 
 #### Defined in
 
-[src/types/matcher.ts:742](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L742)
+[src/types/matcher.ts:792](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L792)
 
 ___
 
@@ -756,9 +838,9 @@ ___
 | `enableOpenTelemetry?` | `boolean` | Enable OpenTelemetry tracing (default: false) |
 | `enableReliabilityMetrics?` | `boolean` | Enable circuit breaker and reliability metrics (default: true when telemetry enabled) |
 | `enableWorkflows?` | `boolean` | Enable workflow orchestration features |
-| `fairness?` | [`FairnessMode`](modules.md#fairnessmode) | One-word fairness policy for bulk matching — the friendly alternative to tuning `enableFairTiebreaker` / `fairnessLoadPenalty` / `fairnessTieBand` by hand: - `'first-come'` (default): whoever's claim reaches Redis first wins a contested assignment — fastest, but the winner is arbitrary. - `'best-match'`: the highest-scoring eligible user wins every contested assignment, deterministically. - `'balanced'`: best match wins, but near-ties (scores within ~5% of the typical candidate score) go to whoever is carrying less work. - `'spread-work'`: work is spread as evenly as skills allow — each assignment already on someone's plate discounts their next bid by half the typical candidate score, so being good (and fast) doesn't mean drowning in work while capable teammates sit idle. The underlying numbers are derived automatically from the candidate scores of each matching pass, so there is nothing to calibrate. `'balanced'` and `'spread-work'` also include a rolling-window guardrail by default: nobody receives at more than double the team's average grant rate over `fairnessWindowMs` (one hour unless changed) — see `fairnessMaxPerWindow` to set an explicit ceiling instead, or pass `Infinity` there to opt out. Setting `fairnessLoadPenalty` / `fairnessTieBand` explicitly overrides the derived values; setting `fairness` overrides `enableFairTiebreaker`. Switchable at runtime via `setFairness(mode)`; every fairness knob (not just the mode) can be retuned live with `setFairnessConfig(config)`. |
+| `fairness?` | [`FairnessMode`](modules.md#fairnessmode) | One-word fairness policy for bulk matching — the friendly alternative to tuning `enableFairTiebreaker` / `fairnessLoadPenalty` / `fairnessTieBand` by hand: - `'first-come'` (default): whoever's claim reaches Redis first wins a contested assignment — fastest, but the winner is arbitrary. - `'best-match'`: the highest-scoring eligible user wins every contested assignment, deterministically. - `'balanced'`: best match wins, but near-ties (scores within ~5% of the typical candidate score) go to whoever is carrying less work. - `'spread-work'`: work is spread as evenly as skills allow — each assignment already on someone's plate discounts their next bid by half the typical candidate score, so being good (and fast) doesn't mean drowning in work while capable teammates sit idle. The underlying numbers are derived automatically from the candidate scores of each matching pass, so there is nothing to calibrate. `'balanced'` and `'spread-work'` also include a rolling-window guardrail by default: nobody receives at more than double the team's average grant rate over `fairnessWindowMs` (one hour unless changed) — see `fairnessMaxPerWindow` to set an explicit ceiling instead, or pass `Infinity` there to opt out. Both presets also favour keeping people busy over strict best score: if the best-score choice would leave work queued that only one full user can do, and another user with room can take what that user was given, the two are swapped. `'best-match'` never swaps. Setting `fairnessLoadPenalty` / `fairnessTieBand` explicitly overrides the derived values; setting `fairness` overrides `enableFairTiebreaker`. Switchable at runtime via `setFairness(mode)`; every fairness knob (not just the mode) can be retuned live with `setFairnessConfig(config)`. |
 | `fairnessLoadPenalty?` | `number` | Load-penalized scoring for fair-tiebreaker arbitration (default: 0, disabled; requires `enableFairTiebreaker`). Each assignment already on a user's backlog — including ones won earlier in the same matching pass — subtracts this amount from their effective score when competing for the next contested assignment. Pure best-score-wins arbitration otherwise saturates the top scorer to `maxUserBacklogSize` every pass; a penalty makes distribution progressive: the specialist still wins their first picks, but once loaded they lose marginal contests to an idle, still-capable candidate. Pick a value relative to your score scale (base priority + summed routing weights). |
-| `fairnessMaxPerWindow?` | `number` | Hard cap on how many assignments a single user may be granted within a rolling time window (default: undefined, disabled; applies in any `fairness` mode other than `'first-come'`). The backlog cap alone can't protect diligent users: someone who accepts and completes work quickly keeps freeing backlog slots and keeps winning, so speed is rewarded with ever more work. This cap counts *granted* assignments over `fairnessWindowMs` regardless of how fast they were cleared; once a user hits it, contested assignments spill to the next-best eligible user (or stay queued) until the window rolls. Workflow-targeted assignments are direct handoffs and bypass the cap so workflows never stall. When left undefined, the `'balanced'` / `'spread-work'` presets supply a team-relative guardrail automatically: `max(maxUserBacklogSize, 2 x the team's average grants in the window)`, recomputed each pass, so it adapts to any deployment's volume without configuration. Set an explicit number to pin the ceiling, or `Infinity` to disable the window cap entirely. |
+| `fairnessMaxPerWindow?` | `number` | Hard cap on how many assignments a single user may be granted within a rolling time window (default: undefined, disabled; applies in any `fairness` mode other than `'first-come'`). The backlog cap alone can't protect diligent users: someone who accepts and completes work quickly keeps freeing backlog slots and keeps winning, so speed is rewarded with ever more work. This cap counts *granted* assignments over `fairnessWindowMs` regardless of how fast they were cleared; once a user hits it, contested assignments spill to the next-best eligible user (or stay queued) until the window rolls. Workflow-targeted assignments are direct handoffs and bypass the cap so workflows never stall. When left undefined, the `'balanced'` / `'spread-work'` presets supply a team-relative guardrail automatically: `max(maxUserBacklogSize, 2 x the team's average grants in the window)`, recomputed each pass, so it adapts to any deployment's volume without configuration. Unlike an explicit cap, this guardrail only redirects work and never holds it back: a user at it still receives, within their backlog limit, any work that no user under it could take in the same pass — work only they are eligible for, or work left over because every user under the cap is at their backlog limit. Specialists whose work nobody else can do are therefore never left idle beside it. Before that fallback, a user under the cap whose candidate list was full looks past it, so work they could take is not handed to a capped user because it sorted outside their list. Set an explicit number to pin a hard ceiling, or `Infinity` to disable the window cap entirely. The window also applies to direct per-user passes (`matchUsersAssignments(userId)`): an explicit cap limits their tag-scored grants, and their grants count toward the window. Users at an explicit cap show as ineligible in `explainMatch()` / `auditQueue()` with a `windowCap` reason; under the preset guardrail, pass decision traces mark users at it (still eligible) with the same reason. |
 | `fairnessTieBand?` | `number` | Tie-band arbitration for fair-tiebreaker mode (default: 0, disabled; requires `enableFairTiebreaker`). Candidate scores falling in the same band-sized bucket (`floor(score / fairnessTieBand)`) are treated as tied, and the tie goes to the user currently carrying the least work. Scores in different buckets still resolve strictly by score, so clear skill differences always dominate — only near-ties get load-balanced. Note the bucket boundaries are fixed, so two scores less than a band apart can still straddle a boundary and resolve by score. |
 | `fairnessWindowMs?` | `number` | Rolling window length in milliseconds for `fairnessMaxPerWindow` (default: 3600000 — one hour). |
 | `geoDefaultMaxDistanceKm?` | `number` | Global fallback cap in kilometers when assignment/user-specific caps are absent |
@@ -806,7 +888,7 @@ ___
 | `redisMaxRetries?` | `number` | Maximum number of reconnection attempts (default: 10) |
 | `redisMaxRetryDelay?` | `number` | Maximum delay between retries in ms (default: 2000) |
 | `redisPrefix?` | `string` | - |
-| `relevantBatchSize?` | `number` | - |
+| `relevantBatchSize?` | `number` | Candidates read per page when matching one user. If CIDR, geo or `skillThresholds` filters reject entries on a page, the next page is read, up to `relevantBatchSize × 10` candidates per user per pass. **`Default`** ```ts 50 ``` |
 | `slotAvailability?` | (`userIds`: `string`[], `from`: `number`, `to`: `number`) => `Promise`\<[`SlotAvailability`](interfaces/SlotAvailability.md)[]\> | - |
 | `slotBookingRetryMs?` | `number` | How long the booking sweep waits before re-examining a slot it could not fill. Default 15 minutes. The retry is what lets a slot book itself once somebody's leave is cancelled or a clashing job is moved. |
 | `streamConsumerGroup?` | `string` | Consumer group name for Redis Streams (defaults to 'orchestrator') |
@@ -818,6 +900,7 @@ ___
 | `workflowEventStreamAutoTrim?` | `boolean` | Automatically trim the workflow event stream up to the consumption frontier — every entry delivered *and* acknowledged by every consumer group — after event processing and on the orchestrator's reclaim interval (sweep-mode hosts can call `trimWorkflowEventStream()` from their own tick). Because the trim is anchored below every group's oldest unacknowledged entry, trimming can never lose an event; the tradeoff is that the stream still grows while consumers are down. When unset (default), the stream is never trimmed. |
 | `workflowIdempotencyTtlMs?` | `number` | TTL for idempotency keys in milliseconds (default: 86400000 = 24h) |
 | `workflowInstanceRetentionMs?` | `number` | TTL applied to terminal (completed/failed/cancelled) workflow instances, including cleanup of registry, per-user, and active-index entries. When unset (default), terminal instances are kept forever. |
+| `workflowMachineLeaseMs?` | `number` | How long a machine step with no timeout of its own may run before the timeout sweep treats it as interrupted and fails or retries it (default 15 minutes; 0 disables). |
 | `workflowMaxEventsPerSecond?` | `number` | Per-replica throttle on workflow event processing (events per second). Applies to orchestrator stream consumption and scheduled-retry draining. When unset (default), events are processed as fast as possible. |
 | `workflowMaxRetries?` | `number` | Maximum retries for failed workflow events before moving to DLQ (default: 3) |
 | `workflowOrphanReclaimMs?` | `number` | Minimum idle time before reclaiming orphaned messages in ms (default: 60000 = 1min) |
@@ -825,10 +908,11 @@ ___
 | `workflowReclaimPollIntervalMs?` | `number` | Polling interval for reclaim loop in ms (default: 5000) |
 | `workflowRetryBackoffMs?` | `number` | Initial backoff delay for scheduled workflow event retries in ms (default: 1000) |
 | `workflowSnapshotDefinitions?` | `boolean` | Snapshot workflow definitions at instance creation for versioning (default: true) |
+| `workflowStartRecoveryMs?` | `number` | How long after creation a run whose first step was never saved is started by the timeout sweep (default 30000) |
 
 #### Defined in
 
-[src/types/matcher.ts:1246](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1246)
+[src/types/matcher.ts:1305](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1305)
 
 ___
 
@@ -848,7 +932,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:621](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L621)
+[src/types/matcher.ts:671](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L671)
 
 ___
 
@@ -873,7 +957,7 @@ removal), and per-user load.
 
 #### Defined in
 
-[src/types/matcher.ts:611](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L611)
+[src/types/matcher.ts:611](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L611)
 
 ___
 
@@ -892,7 +976,7 @@ Outcome of one `processRecurringAssignments()` sweep.
 
 #### Defined in
 
-[src/types/matcher.ts:538](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L538)
+[src/types/matcher.ts:538](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L538)
 
 ___
 
@@ -907,7 +991,25 @@ the template itself cannot carry one.
 
 #### Defined in
 
-[src/types/matcher.ts:522](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L522)
+[src/types/matcher.ts:522](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L522)
+
+___
+
+### ResilienceTier
+
+Ƭ **ResilienceTier**: ``"ok"`` \| ``"watch"`` \| ``"at-risk"`` \| ``"critical"``
+
+Shift resilience for the capacity radar: is a published shift short, and if
+someone drops out, is there anybody who could legally step in? Backups are
+counted by the same eligibility path as `rankCandidates`, so the radar and a
+cover offer can never disagree about who could take a shift.
+
+Profiling-free: inputs are declared facts (roster, time off, qualifications,
+rules) and an aggregate expected-dropout number the caller supplies.
+
+#### Defined in
+
+[src/scheduling/resilience.ts:12](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/resilience.ts#L12)
 
 ___
 
@@ -925,7 +1027,7 @@ Outcome of one `processCompletedAssignmentsRetention()` sweep.
 
 #### Defined in
 
-[src/types/matcher.ts:546](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L546)
+[src/types/matcher.ts:546](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L546)
 
 ___
 
@@ -944,7 +1046,7 @@ Outcome of one `processScheduledAssignments()` sweep.
 
 #### Defined in
 
-[src/types/matcher.ts:1178](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1178)
+[src/types/matcher.ts:1237](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1237)
 
 ___
 
@@ -963,7 +1065,7 @@ saving purchase a rest violation, which is not a trade the law permits.
 
 #### Defined in
 
-[src/scheduling/types.ts:934](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L934)
+[src/scheduling/types.ts:968](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L968)
 
 ___
 
@@ -981,7 +1083,7 @@ Outcome of one `processSlaExpiries()` sweep.
 
 #### Defined in
 
-[src/types/matcher.ts:1172](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1172)
+[src/types/matcher.ts:1231](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1231)
 
 ___
 
@@ -993,7 +1095,7 @@ Why a booking attempt did not go through.
 
 #### Defined in
 
-[src/types/matcher.ts:172](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L172)
+[src/types/matcher.ts:172](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L172)
 
 ___
 
@@ -1011,7 +1113,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:589](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L589)
+[src/types/matcher.ts:589](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L589)
 
 ___
 
@@ -1023,7 +1125,7 @@ Which stores an assignment can be edited in. Terminal states are not editable.
 
 #### Defined in
 
-[src/updates/assignment-update.ts:36](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/updates/assignment-update.ts#L36)
+[src/updates/assignment-update.ts:36](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/updates/assignment-update.ts#L36)
 
 ___
 
@@ -1044,7 +1146,7 @@ One user's live load snapshot inside `QueueStats`.
 
 #### Defined in
 
-[src/types/matcher.ts:596](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L596)
+[src/types/matcher.ts:596](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L596)
 
 ___
 
@@ -1071,7 +1173,7 @@ keep consuming until `hasMore` is false.
 
 #### Defined in
 
-[src/types/matcher.ts:652](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L652)
+[src/types/matcher.ts:702](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L702)
 
 ___
 
@@ -1090,7 +1192,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:693](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L693)
+[src/types/matcher.ts:743](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L743)
 
 ___
 
@@ -1106,7 +1208,7 @@ Status filter for `getUsersPaginated()`:
 
 #### Defined in
 
-[src/types/matcher.ts:645](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L645)
+[src/types/matcher.ts:695](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L695)
 
 ___
 
@@ -1133,7 +1235,29 @@ One user's status/workload summary.
 
 #### Defined in
 
-[src/types/matcher.ts:672](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L672)
+[src/types/matcher.ts:722](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L722)
+
+___
+
+### WaitDistribution
+
+Ƭ **WaitDistribution**: `Object`
+
+Wait-clock distribution over every not-yet-accepted assignment (queued or
+pending), read by rank from the wait-clock index — exact, not sampled.
+
+#### Type declaration
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `oldestMs` | `number` \| ``null`` | - |
+| `p50Ms` | `number` \| ``null`` | - |
+| `p95Ms` | `number` \| ``null`` | One in twenty has waited at least this long |
+| `waiting` | `number` | - |
+
+#### Defined in
+
+[src/types/matcher.ts:647](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L647)
 
 ___
 
@@ -1155,7 +1279,7 @@ Operational metrics for the workflow engine
 
 #### Defined in
 
-[src/types/matcher.ts:1673](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1673)
+[src/types/matcher.ts:1765](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1765)
 
 ___
 
@@ -1167,7 +1291,7 @@ Event types for workflow lifecycle
 
 #### Defined in
 
-[src/types/matcher.ts:1691](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1691)
+[src/types/matcher.ts:1783](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1783)
 
 ___
 
@@ -1179,7 +1303,7 @@ Status of a workflow instance
 
 #### Defined in
 
-[src/types/matcher.ts:1889](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1889)
+[src/types/matcher.ts:1981](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1981)
 
 ___
 
@@ -1191,7 +1315,7 @@ Target user selector for workflow assignment steps
 
 #### Defined in
 
-[src/types/matcher.ts:1697](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1697)
+[src/types/matcher.ts:1789](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1789)
 
 ___
 
@@ -1203,7 +1327,7 @@ Step execution mode
 
 #### Defined in
 
-[src/types/matcher.ts:1694](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1694)
+[src/types/matcher.ts:1786](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1786)
 
 ___
 
@@ -1230,7 +1354,7 @@ affect workflow processing.
 
 #### Defined in
 
-[src/types/matcher.ts:1870](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1870)
+[src/types/matcher.ts:1962](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1962)
 
 ___
 
@@ -1244,7 +1368,7 @@ Use MatcherOptions instead
 
 #### Defined in
 
-[src/types/matcher.ts:1670](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1670)
+[src/types/matcher.ts:1762](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1762)
 
 ## Variables
 
@@ -1254,7 +1378,7 @@ Use MatcherOptions instead
 
 #### Defined in
 
-[src/learning/auto-weights.ts:44](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/learning/auto-weights.ts#L44)
+[src/learning/auto-weights.ts:44](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/learning/auto-weights.ts#L44)
 
 ___
 
@@ -1266,7 +1390,7 @@ Default `objectives.contractHoursWeight`: one soft point per hour away from cont
 
 #### Defined in
 
-[src/scheduling/contract-hours.ts:25](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/contract-hours.ts#L25)
+[src/scheduling/contract-hours.ts:25](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/contract-hours.ts#L25)
 
 ___
 
@@ -1278,7 +1402,7 @@ EU floor: Directive 2003/88/EC Article 3 — 11 consecutive hours per 24-hour pe
 
 #### Defined in
 
-[src/scheduling/constraints/min-rest.ts:23](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/constraints/min-rest.ts#L23)
+[src/scheduling/constraints/min-rest.ts:23](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/constraints/min-rest.ts#L23)
 
 ## Functions
 
@@ -1308,7 +1432,54 @@ Create an approval workflow with submit -> review -> complete/rejected pattern.
 
 #### Defined in
 
-[src/workflow-builder.ts:393](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/workflow-builder.ts#L393)
+[src/workflow-builder.ts:393](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/workflow-builder.ts#L393)
+
+___
+
+### assessShiftResilience
+
+▸ **assessShiftResilience**(`input`, `roster`, `options?`): [`ShiftResilience`](interfaces/ShiftResilience.md)[]
+
+The capacity radar's question for every shift in a window: is it short, and
+who could legally step in if someone drops out?
+
+One model build and one working state serve the whole window, as in
+`rankShiftsFor`. Backups come from `scoreCandidates` — the judgement
+`rankCandidates` and `rankSwapPartners` use — so the radar and a cover offer
+can never disagree about who could take a shift.
+
+A rostered person the time-off rule refuses on the shift (declared time off,
+an `absences` span or an external commitment) is reported in `absent`, not
+counted in `assigned`, and is taken off the working state *before* anyone is
+judged: they are genuinely off, so they hold no seat on a capped shift and
+their hours count against nobody. The state is local to the call.
+
+Backups are judged with one seat vacated where a crew cap binds (see
+`backupsFor`): a backup replaces a dropout, and a full shift asked with
+everyone still on it has room for nobody. `assigned` and `shortBy` are
+always the real roster.
+
+`need` is the folded `minEmployees`: a caller raises it with a
+`demandOverrides` entry on the input, never through an option here.
+
+Profiling-free: declared facts (roster, time off, qualifications, rules) and
+the caller's aggregate expected-dropout number — nothing behavioural.
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `input` | [`ScheduleInput`](interfaces/ScheduleInput.md) |
+| `roster` | [`ScheduledAssignment`](interfaces/ScheduledAssignment.md)[] |
+| `options` | [`ResilienceOptions`](interfaces/ResilienceOptions.md) |
+
+#### Returns
+
+[`ShiftResilience`](interfaces/ShiftResilience.md)[]
+
+#### Defined in
+
+[src/scheduling/operations.ts:404](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L404)
 
 ___
 
@@ -1332,7 +1503,7 @@ Returns true if no CIDRs are specified (open assignment) or if IP matches any CI
 
 #### Defined in
 
-[src/utils/cidr.ts:139](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/cidr.ts#L139)
+[src/utils/cidr.ts:139](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/cidr.ts#L139)
 
 ___
 
@@ -1359,7 +1530,7 @@ the one nobody reads.
 
 #### Defined in
 
-[src/scheduling/operations.ts:91](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L91)
+[src/scheduling/operations.ts:98](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L98)
 
 ___
 
@@ -1392,7 +1563,40 @@ an explicit, redundant-but-safe way to force denial in that case.
 
 #### Defined in
 
-[src/utils/geo.ts:49](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/geo.ts#L49)
+[src/utils/geo.ts:49](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/geo.ts#L49)
+
+___
+
+### checkSwap
+
+▸ **checkSwap**(`input`, `swap`, `roster`): [`SwapCheck`](interfaces/SwapCheck.md)
+
+Judge one proposed hand-over or trade, the same way `rankSwapPartners`
+judges each entry on its list.
+
+`toShiftInstanceId` null is a give-away. Either person not holding the shift
+named is an `input` blocker rather than a pass: a trade of shifts neither
+holds is not a trade.
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `input` | [`ScheduleInput`](interfaces/ScheduleInput.md) |
+| `swap` | `Object` |
+| `swap.fromEmployeeId` | `string` |
+| `swap.fromShiftInstanceId` | `string` |
+| `swap.toEmployeeId` | `string` |
+| `swap.toShiftInstanceId` | ``null`` \| `string` |
+| `roster` | [`ScheduledAssignment`](interfaces/ScheduledAssignment.md)[] |
+
+#### Returns
+
+[`SwapCheck`](interfaces/SwapCheck.md)
+
+#### Defined in
+
+[src/scheduling/operations.ts:821](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L821)
 
 ___
 
@@ -1415,7 +1619,7 @@ A weekly figure pro-rated to a period of `periodDays` days.
 
 #### Defined in
 
-[src/scheduling/contract-hours.ts:67](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/contract-hours.ts#L67)
+[src/scheduling/contract-hours.ts:67](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/contract-hours.ts#L67)
 
 ___
 
@@ -1439,7 +1643,7 @@ Returns 0 for mismatched lengths or zero-magnitude vectors.
 
 #### Defined in
 
-[src/learning/features.ts:21](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/learning/features.ts#L21)
+[src/learning/features.ts:21](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/learning/features.ts#L21)
 
 ___
 
@@ -1459,98 +1663,104 @@ Creates Redis key builder functions with a given prefix
 
 `Object`
 
-| Name | Type |
-| :------ | :------ |
-| `acceptedAssignmentOwner` | () => `string` |
-| `acceptedAssignments` | () => `string` |
-| `acceptedAssignmentsExpiry` | () => `string` |
-| `allTags` | () => `string` |
-| `assignmentOwner` | () => `string` |
-| `assignmentPriority` | (`id`: `string`) => `string` |
-| `assignmentTags` | (`id`: `string`) => `string` |
-| `assignmentVetoed` | (`id`: `string`) => `string` |
-| `assignments` | () => `string` |
-| `assignmentsGeo` | () => `string` |
-| `assignmentsQueuedAt` | () => `string` |
-| `assignmentsRef` | () => `string` |
-| `assignmentsSlaExpiry` | () => `string` |
-| `autoWeightsSyncLock` | () => `string` |
-| `bookingSpans` | () => `string` |
-| `circuitBreakerFailures` | () => `string` |
-| `circuitBreakerState` | () => `string` |
-| `completedAssignments` | () => `string` |
-| `completedAssignmentsAt` | () => `string` |
-| `completedRetentionIndexed` | () => `string` |
-| `deadLetterQueue` | () => `string` |
-| `decisionTraces` | () => `string` |
-| `eventRetryCount` | (`eventId`: `string`) => `string` |
-| `eventStream` | () => `string` |
-| `eventStreamDeadLetter` | () => `string` |
-| `eventsRetryScheduled` | () => `string` |
-| `learningApplied` | (`decisionId`: `string`) => `string` |
-| `learningDecision` | (`decisionId`: `string`) => `string` |
-| `learningDecisionPointer` | (`assignmentId`: `string`) => `string` |
-| `learningEpisode` | (`decisionId`: `string`) => `string` |
-| `learningEpisodePointer` | (`assignmentId`: `string`) => `string` |
-| `learningGeneration` | () => `string` |
-| `learningModel` | () => `string` |
-| `learningStats` | () => `string` |
-| `learningTargetModel` | (`target`: `string`) => `string` |
-| `learningTeamPerformance` | () => `string` |
-| `learningUserAttempts` | (`userId`: `string`) => `string` |
-| `learningUserPerformance` | (`userId`: `string`) => `string` |
-| `learningUserTagAttempts` | (`userId`: `string`) => `string` |
-| `learningUserTagCounts` | (`userId`: `string`) => `string` |
-| `learningUserTagRewardSq` | (`userId`: `string`) => `string` |
-| `learningUserTagRewards` | (`userId`: `string`) => `string` |
-| `learningUserTagTs` | (`userId`: `string`) => `string` |
-| `learningUserTagWeightSq` | (`userId`: `string`) => `string` |
-| `learningUsers` | () => `string` |
-| `parkedAssignments` | () => `string` |
-| `pausedUsers` | () => `string` |
-| `pendingAssignmentsData` | () => `string` |
-| `pendingAssignmentsExpiry` | () => `string` |
-| `processedEvent` | (`eventId`: `string`) => `string` |
-| `processedEvents` | () => `string` |
-| `recurringAssignments` | () => `string` |
-| `recurringDueAt` | () => `string` |
-| `reliabilityMetrics` | () => `string` |
-| `scheduleNotAfter` | () => `string` |
-| `scheduledActivateAt` | () => `string` |
-| `scheduledAssignments` | () => `string` |
-| `slaStats` | () => `string` |
-| `slaTagStats` | (`tag`: `string`) => `string` |
-| `slotBookingDueAt` | () => `string` |
-| `slotBookings` | () => `string` |
-| `tagAssignments` | (`tag`: `string`) => `string` |
-| `tempUserCandidates` | (`userId`: `string`) => `string` |
-| `tempUserExclude` | (`userId`: `string`) => `string` |
-| `tempUserFinal` | (`userId`: `string`) => `string` |
-| `userAcceptedAssignments` | (`userId`: `string`) => `string` |
-| `userActivity` | () => `string` |
-| `userAssignments` | (`userId`: `string`) => `string` |
-| `userBookings` | (`userId`: `string`) => `string` |
-| `userOfferCooldown` | (`userId`: `string`) => `string` |
-| `userRejected` | (`userId`: `string`) => `string` |
-| `userVetoed` | (`userId`: `string`) => `string` |
-| `userWindowGrants` | (`userId`: `string`) => `string` |
-| `users` | () => `string` |
-| `workflowAssignmentLink` | (`assignmentId`: `string`) => `string` |
-| `workflowAuditStream` | () => `string` |
-| `workflowDefinition` | (`id`: `string`) => `string` |
-| `workflowDefinitions` | () => `string` |
-| `workflowInstance` | (`id`: `string`) => `string` |
-| `workflowInstanceSequence` | () => `string` |
-| `workflowInstances` | () => `string` |
-| `workflowInstancesActive` | () => `string` |
-| `workflowInstancesByTime` | () => `string` |
-| `workflowInstancesByUser` | (`userId`: `string`) => `string` |
-| `workflowStepExpiry` | (`instanceId`: `string`, `stepId`: `string`) => `string` |
-| `workflowStepExpiryIndex` | () => `string` |
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `acceptedAssignmentOwner` | () => `string` | - |
+| `acceptedAssignments` | () => `string` | - |
+| `acceptedAssignmentsExpiry` | () => `string` | - |
+| `allTags` | () => `string` | - |
+| `assignmentOwner` | () => `string` | - |
+| `assignmentPriority` | (`id`: `string`) => `string` | - |
+| `assignmentTags` | (`id`: `string`) => `string` | - |
+| `assignmentVetoed` | (`id`: `string`) => `string` | - |
+| `assignments` | () => `string` | - |
+| `assignmentsGeo` | () => `string` | - |
+| `assignmentsQueuedAt` | () => `string` | - |
+| `assignmentsRef` | () => `string` | - |
+| `assignmentsSlaExpiry` | () => `string` | - |
+| `autoWeightsSyncLock` | () => `string` | - |
+| `bookingSpans` | () => `string` | - |
+| `circuitBreakerFailures` | () => `string` | - |
+| `circuitBreakerState` | () => `string` | - |
+| `completedAssignments` | () => `string` | - |
+| `completedAssignmentsAt` | () => `string` | - |
+| `completedRetentionIndexed` | () => `string` | - |
+| `deadLetterQueue` | () => `string` | - |
+| `decisionTraceIndex` | (`assignmentId`: `string`) => `string` | - |
+| `decisionTraceIndexedSince` | () => `string` | - |
+| `decisionTraces` | () => `string` | - |
+| `eventRetryCount` | (`eventId`: `string`) => `string` | - |
+| `eventStream` | () => `string` | - |
+| `eventStreamDeadLetter` | () => `string` | - |
+| `eventsRetryScheduled` | () => `string` | - |
+| `learningApplied` | (`decisionId`: `string`) => `string` | - |
+| `learningDecision` | (`decisionId`: `string`) => `string` | - |
+| `learningDecisionPointer` | (`assignmentId`: `string`) => `string` | - |
+| `learningEpisode` | (`decisionId`: `string`) => `string` | - |
+| `learningEpisodePointer` | (`assignmentId`: `string`) => `string` | - |
+| `learningGeneration` | () => `string` | - |
+| `learningModel` | () => `string` | - |
+| `learningStats` | () => `string` | - |
+| `learningTargetModel` | (`target`: `string`) => `string` | - |
+| `learningTeamPerformance` | () => `string` | - |
+| `learningUserAttempts` | (`userId`: `string`) => `string` | - |
+| `learningUserPerformance` | (`userId`: `string`) => `string` | - |
+| `learningUserTagAttempts` | (`userId`: `string`) => `string` | - |
+| `learningUserTagCounts` | (`userId`: `string`) => `string` | - |
+| `learningUserTagRewardSq` | (`userId`: `string`) => `string` | - |
+| `learningUserTagRewards` | (`userId`: `string`) => `string` | - |
+| `learningUserTagTs` | (`userId`: `string`) => `string` | - |
+| `learningUserTagWeightSq` | (`userId`: `string`) => `string` | - |
+| `learningUsers` | () => `string` | - |
+| `parkedAssignments` | () => `string` | - |
+| `pausedUsers` | () => `string` | - |
+| `pendingAssignmentsData` | () => `string` | - |
+| `pendingAssignmentsExpiry` | () => `string` | - |
+| `processedEvent` | (`eventId`: `string`) => `string` | - |
+| `processedEvents` | () => `string` | - |
+| `recurringAssignments` | () => `string` | - |
+| `recurringDueAt` | () => `string` | - |
+| `reliabilityMetrics` | () => `string` | - |
+| `scheduleNotAfter` | () => `string` | - |
+| `scheduledActivateAt` | () => `string` | - |
+| `scheduledAssignments` | () => `string` | - |
+| `slaStats` | () => `string` | - |
+| `slaTagStats` | (`tag`: `string`) => `string` | - |
+| `slotBookingDueAt` | () => `string` | - |
+| `slotBookings` | () => `string` | - |
+| `tagAssignments` | (`tag`: `string`) => `string` | - |
+| `targetedIndexReady` | () => `string` | - |
+| `tempUserCandidates` | (`userId`: `string`) => `string` | - |
+| `tempUserExclude` | (`userId`: `string`) => `string` | - |
+| `tempUserFinal` | (`userId`: `string`) => `string` | - |
+| `userAcceptedAssignments` | (`userId`: `string`) => `string` | - |
+| `userActivity` | () => `string` | - |
+| `userAssignments` | (`userId`: `string`) => `string` | - |
+| `userBookings` | (`userId`: `string`) => `string` | - |
+| `userOfferCooldown` | (`userId`: `string`) => `string` | - |
+| `userRejected` | (`userId`: `string`) => `string` | - |
+| `userTargeted` | (`userId`: `string`) => `string` | - |
+| `userVetoed` | (`userId`: `string`) => `string` | - |
+| `userWindowGrants` | (`userId`: `string`) => `string` | - |
+| `users` | () => `string` | - |
+| `workflowAssignmentLink` | (`assignmentId`: `string`) => `string` | - |
+| `workflowAuditStream` | () => `string` | - |
+| `workflowDefinition` | (`id`: `string`) => `string` | - |
+| `workflowDefinitions` | () => `string` | - |
+| `workflowInstance` | (`id`: `string`) => `string` | - |
+| `workflowInstanceSequence` | () => `string` | - |
+| `workflowInstances` | () => `string` | - |
+| `workflowInstancesActive` | () => `string` | - |
+| `workflowInstancesByTime` | () => `string` | - |
+| `workflowInstancesByUser` | (`userId`: `string`) => `string` | - |
+| `workflowInstancesStarting` | () => `string` | - |
+| `workflowStartLock` | (`instanceId`: `string`) => `string` | - |
+| `workflowStepExpiry` | (`instanceId`: `string`, `stepId`: `string`) => `string` | - |
+| `workflowStepExpiryIndex` | () => `string` | - |
 
 #### Defined in
 
-[src/utils/keys.ts:13](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/keys.ts#L13)
+[src/utils/keys.ts:13](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/keys.ts#L13)
 
 ___
 
@@ -1572,7 +1782,7 @@ Days as minutes.
 
 #### Defined in
 
-[src/scheduling/rules.ts:34](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/rules.ts#L34)
+[src/scheduling/rules.ts:34](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/rules.ts#L34)
 
 ___
 
@@ -1599,7 +1809,7 @@ one.
 
 #### Defined in
 
-[src/scheduling/operations.ts:614](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L614)
+[src/scheduling/operations.ts:1138](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L1138)
 
 ___
 
@@ -1640,7 +1850,7 @@ tied leaders.
 
 #### Defined in
 
-[src/learning/policy.ts:54](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/learning/policy.ts#L54)
+[src/learning/policy.ts:54](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/learning/policy.ts#L54)
 
 ___
 
@@ -1669,7 +1879,7 @@ refers to.
 
 #### Defined in
 
-[src/scheduling/model.ts:68](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/model.ts#L68)
+[src/scheduling/model.ts:69](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/model.ts#L69)
 
 ___
 
@@ -1699,7 +1909,7 @@ the roster arguable rather than oracular.
 
 #### Defined in
 
-[src/scheduling/operations.ts:178](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L178)
+[src/scheduling/operations.ts:181](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L181)
 
 ___
 
@@ -1731,7 +1941,7 @@ other.
 
 #### Defined in
 
-[src/scoring/match-score.ts:167](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scoring/match-score.ts#L167)
+[src/scoring/match-score.ts:167](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scoring/match-score.ts#L167)
 
 ___
 
@@ -1762,7 +1972,7 @@ function with the explanations dropped.
 
 #### Defined in
 
-[src/learning/auto-weights.ts:369](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/learning/auto-weights.ts#L369)
+[src/learning/auto-weights.ts:365](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/learning/auto-weights.ts#L365)
 
 ___
 
@@ -1790,7 +2000,7 @@ workload and their interactions.
 
 #### Defined in
 
-[src/learning/features.ts:124](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/learning/features.ts#L124)
+[src/learning/features.ts:124](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/learning/features.ts#L124)
 
 ___
 
@@ -1812,7 +2022,7 @@ The full-time week the rules state, if any.
 
 #### Defined in
 
-[src/scheduling/contract-hours.ts:28](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/contract-hours.ts#L28)
+[src/scheduling/contract-hours.ts:28](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/contract-hours.ts#L28)
 
 ___
 
@@ -1845,7 +2055,7 @@ separate so callers can express "no exploration" without a magic number.
 
 #### Defined in
 
-[src/learning/policy.ts:98](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/learning/policy.ts#L98)
+[src/learning/policy.ts:98](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/learning/policy.ts#L98)
 
 ___
 
@@ -1866,7 +2076,7 @@ ___
 
 #### Defined in
 
-[src/utils/geo.ts:23](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/geo.ts#L23)
+[src/utils/geo.ts:23](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/geo.ts#L23)
 
 ___
 
@@ -1889,7 +2099,7 @@ ___
 
 #### Defined in
 
-[src/utils/geo.ts:27](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/geo.ts#L27)
+[src/utils/geo.ts:27](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/geo.ts#L27)
 
 ___
 
@@ -1911,7 +2121,7 @@ Hours as minutes, for readability in rule objects.
 
 #### Defined in
 
-[src/scheduling/rules.ts:29](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/rules.ts#L29)
+[src/scheduling/rules.ts:29](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/rules.ts#L29)
 
 ___
 
@@ -1934,7 +2144,7 @@ Check if an IP address is within a CIDR range
 
 #### Defined in
 
-[src/utils/cidr.ts:119](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/cidr.ts#L119)
+[src/utils/cidr.ts:119](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/cidr.ts#L119)
 
 ___
 
@@ -1954,7 +2164,7 @@ value is number
 
 #### Defined in
 
-[src/utils/geo.ts:15](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/geo.ts#L15)
+[src/utils/geo.ts:15](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/geo.ts#L15)
 
 ___
 
@@ -1974,7 +2184,7 @@ value is number
 
 #### Defined in
 
-[src/utils/geo.ts:19](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/geo.ts#L19)
+[src/utils/geo.ts:19](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/geo.ts#L19)
 
 ___
 
@@ -1998,7 +2208,7 @@ Create a simple linear workflow with automatic step chaining.
 
 #### Defined in
 
-[src/workflow-builder.ts:350](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/workflow-builder.ts#L350)
+[src/workflow-builder.ts:350](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/workflow-builder.ts#L350)
 
 ___
 
@@ -2023,7 +2233,7 @@ array when nothing is worth flagging. Purely structural — pair with
 
 #### Defined in
 
-[src/validation/assignment-lint.ts:41](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/validation/assignment-lint.ts#L41)
+[src/validation/assignment-lint.ts:41](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/validation/assignment-lint.ts#L41)
 
 ___
 
@@ -2043,7 +2253,7 @@ ___
 
 #### Defined in
 
-[src/workflow-validation.ts:133](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/workflow-validation.ts#L133)
+[src/workflow-validation.ts:133](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/workflow-validation.ts#L133)
 
 ___
 
@@ -2066,7 +2276,7 @@ Returns { network: BigInt, prefixLength: number, isIPv6: boolean } or null
 
 #### Defined in
 
-[src/utils/cidr.ts:93](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/cidr.ts#L93)
+[src/utils/cidr.ts:93](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/cidr.ts#L93)
 
 ___
 
@@ -2089,7 +2299,7 @@ Returns { value: BigInt, isIPv6: boolean } or null if invalid
 
 #### Defined in
 
-[src/utils/cidr.ts:69](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/cidr.ts#L69)
+[src/utils/cidr.ts:69](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/cidr.ts#L69)
 
 ___
 
@@ -2111,7 +2321,7 @@ Parse an IPv4 address into a BigInt representation
 
 #### Defined in
 
-[src/utils/cidr.ts:9](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/cidr.ts#L9)
+[src/utils/cidr.ts:9](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/cidr.ts#L9)
 
 ___
 
@@ -2134,7 +2344,7 @@ Handles full, compressed (::), and IPv4-mapped formats
 
 #### Defined in
 
-[src/utils/cidr.ts:26](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/utils/cidr.ts#L26)
+[src/utils/cidr.ts:26](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/utils/cidr.ts#L26)
 
 ___
 
@@ -2169,7 +2379,84 @@ Annex III point 4(b), which is high-risk with no narrow-task exemption.
 
 #### Defined in
 
-[src/scheduling/operations.ts:303](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L303)
+[src/scheduling/operations.ts:312](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L312)
+
+___
+
+### rankShiftsFor
+
+▸ **rankShiftsFor**(`input`, `employeeId`, `shiftInstanceIds`, `roster`): [`RepairCandidate`](interfaces/RepairCandidate.md)[]
+
+One person against many shifts: `rankCandidates` turned on its side.
+
+The question a worker's phone asks of a list of open shifts is "which of
+these could *I* take?" Answering it with `rankCandidates` per shift built the
+model and scored the whole team once per posting, to read one row of each.
+This builds the model once and scores only that person — through the same
+`scoreCandidates` judgement, so each answer is exactly the row the
+team-wide ranking gives them (a candidate is scored independently of the
+others, so leaving the others out changes nothing about theirs).
+
+Returns candidates in the order `shiftInstanceIds` names them, leaving out
+ids that name no shift and shifts the person already holds — the same
+people `rankCandidates` leaves out. An unknown employee gets `[]`.
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `input` | [`ScheduleInput`](interfaces/ScheduleInput.md) |
+| `employeeId` | `string` |
+| `shiftInstanceIds` | `string`[] |
+| `roster` | [`ScheduledAssignment`](interfaces/ScheduledAssignment.md)[] |
+
+#### Returns
+
+[`RepairCandidate`](interfaces/RepairCandidate.md)[]
+
+#### Defined in
+
+[src/scheduling/operations.ts:351](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L351)
+
+___
+
+### rankSwapPartners
+
+▸ **rankSwapPartners**(`input`, `shiftInstanceId`, `fromEmployeeId`, `roster`, `options?`): [`SwapPartner`](interfaces/SwapPartner.md)[]
+
+Who could take a shift off the person holding it, and what they could swap.
+
+`rankCandidates` answers "who can fill this gap?" — a gap nobody is in. A
+hand-over is asked about a shift somebody *is* in, so the proposer is taken
+off it first; asked with them still on it, a full shift reads "no room" for
+everybody.
+
+A trade is judged with **both** people off the shift they are giving up,
+in both directions, on one model build. Rules that span a whole shift or
+period (tag counts and ratios, aggregates) are not judged here: the host
+re-checks the full roster before applying, and this list is the prefilter
+that keeps a worker from asking a question whose answer is always no.
+
+Ordering is `rankCandidates`' own, so it stays inside the same
+profiling-free boundary.
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `input` | [`ScheduleInput`](interfaces/ScheduleInput.md) |
+| `shiftInstanceId` | `string` |
+| `fromEmployeeId` | `string` |
+| `roster` | [`ScheduledAssignment`](interfaces/ScheduledAssignment.md)[] |
+| `options` | [`SwapPartnerOptions`](interfaces/SwapPartnerOptions.md) |
+
+#### Returns
+
+[`SwapPartner`](interfaces/SwapPartner.md)[]
+
+#### Defined in
+
+[src/scheduling/operations.ts:772](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L772)
 
 ___
 
@@ -2203,7 +2490,37 @@ single name.
 
 #### Defined in
 
-[src/scheduling/operations.ts:253](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L253)
+[src/scheduling/operations.ts:262](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L262)
+
+___
+
+### resilienceTier
+
+▸ **resilienceTier**(`input`): `Object`
+
+#### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `input` | `Object` |
+| `input.assigned?` | `number` |
+| `input.backups` | `number` |
+| `input.expectedDropouts` | `number` |
+| `input.shortBy` | `number` |
+| `input.skills` | [`SkillResilience`](interfaces/SkillResilience.md)[] |
+
+#### Returns
+
+`Object`
+
+| Name | Type |
+| :------ | :------ |
+| `reasons` | `string`[] |
+| `tier` | [`ResilienceTier`](modules.md#resiliencetier) |
+
+#### Defined in
+
+[src/scheduling/resilience.ts:42](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/resilience.ts#L42)
 
 ___
 
@@ -2228,7 +2545,7 @@ guesses a working week.
 
 #### Defined in
 
-[src/scheduling/contract-hours.ts:37](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/contract-hours.ts#L37)
+[src/scheduling/contract-hours.ts:37](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/contract-hours.ts#L37)
 
 ___
 
@@ -2250,7 +2567,7 @@ One-shot convenience wrapper around `new ShiftScheduler().solve(input)`.
 
 #### Defined in
 
-[src/scheduling/scheduler.class.ts:202](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/scheduler.class.ts#L202)
+[src/scheduling/scheduler.class.ts:220](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/scheduler.class.ts#L220)
 
 ___
 
@@ -2275,7 +2592,7 @@ Synthesize a routingWeights map from per-tag reward statistics.
 
 #### Defined in
 
-[src/learning/auto-weights.ts:348](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/learning/auto-weights.ts#L348)
+[src/learning/auto-weights.ts:344](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/learning/auto-weights.ts#L344)
 
 ___
 
@@ -2300,7 +2617,7 @@ when the user has any, tag membership (user-side patterns) otherwise.
 
 #### Defined in
 
-[src/validation/assignment-lint.ts:28](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/validation/assignment-lint.ts#L28)
+[src/validation/assignment-lint.ts:28](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/validation/assignment-lint.ts#L28)
 
 ___
 
@@ -2320,7 +2637,7 @@ ___
 
 #### Defined in
 
-[src/workflow-validation.ts:50](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/workflow-validation.ts#L50)
+[src/workflow-validation.ts:50](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/workflow-validation.ts#L50)
 
 ___
 
@@ -2350,7 +2667,7 @@ and is off by a factor of seventeen.
 
 #### Defined in
 
-[src/scheduling/rules.ts:20](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/rules.ts#L20)
+[src/scheduling/rules.ts:20](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/rules.ts#L20)
 
 ___
 
@@ -2373,4 +2690,4 @@ Convenience function to create a new workflow builder.
 
 #### Defined in
 
-[src/workflow-builder.ts:340](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/workflow-builder.ts#L340)
+[src/workflow-builder.ts:340](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/workflow-builder.ts#L340)

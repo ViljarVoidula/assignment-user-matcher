@@ -23,7 +23,7 @@ Additional caller-supplied constraints, evaluated alongside the built-ins.
 
 #### Defined in
 
-[src/scheduling/types.ts:845](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L845)
+[src/scheduling/types.ts:849](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L849)
 
 ___
 
@@ -36,7 +36,7 @@ the next. Defaults to 660 (11h), the Directive 2003/88/EC Art 3 floor.
 
 #### Defined in
 
-[src/scheduling/types.ts:835](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L835)
+[src/scheduling/types.ts:839](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L839)
 
 ___
 
@@ -50,7 +50,7 @@ impossible cases.
 
 #### Defined in
 
-[src/scheduling/types.ts:841](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L841)
+[src/scheduling/types.ts:845](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L845)
 
 ___
 
@@ -62,4 +62,4 @@ Override built-in hardness/weight by constraint id.
 
 #### Defined in
 
-[src/scheduling/types.ts:843](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L843)
+[src/scheduling/types.ts:847](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L847)

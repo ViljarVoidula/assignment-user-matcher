@@ -184,3 +184,88 @@ export function arbitrateFair<P extends ArbitrablePair>(
 
     return { winners, deferred };
 }
+
+/**
+ * One-step swaps that let more work run in the same pass. Best-score-first
+ * arbitration can hand user U an assignment B that someone else could also
+ * do, and then leave assignment A, which only U can do, queued because U is
+ * full. If another user V has room and is a candidate for B, giving B to V
+ * and A to U keeps both running.
+ *
+ * Only assignments that would otherwise stay unassigned are considered, and
+ * each needs exactly one swap. `prefer(userId)` picks which replacement to
+ * try first (the caller passes "under the window cap"); among equals, the
+ * higher score wins. Mutates `backlogUsed` (one increment per added award).
+ * Returns the full award list, swaps applied.
+ */
+export function swapToFillIdle<P extends ArbitrablePair>(
+    awards: P[],
+    candidates: P[],
+    backlogUsed: Map<string, number>,
+    blocked: Set<string>,
+    ceilingOf: (userId: string) => number,
+    prefer: (userId: string) => boolean = () => true,
+): P[] {
+    const load = (userId: string) => backlogUsed.get(userId) ?? 0;
+    const hasRoom = (userId: string) => load(userId) < ceilingOf(userId);
+
+    const awardedTo = new Map<string, P>();
+    const byUser = new Map<string, Set<string>>();
+    const give = (pair: P) => {
+        awardedTo.set(pair.id, pair);
+        let set = byUser.get(pair.userId);
+        if (!set) byUser.set(pair.userId, (set = new Set()));
+        set.add(pair.id);
+    };
+    for (const pair of awards) give(pair);
+
+    const pairsById = new Map<string, P[]>();
+    for (const pair of candidates) {
+        if (blocked.has(pair.id)) continue;
+        const list = pairsById.get(pair.id);
+        if (list) list.push(pair);
+        else pairsById.set(pair.id, [pair]);
+    }
+    for (const list of pairsById.values()) list.sort((a, b) => b.priority - a.priority);
+
+    const better = (a: P, b: P) => {
+        const pa = prefer(a.userId);
+        const pb = prefer(b.userId);
+        if (pa !== pb) return pa;
+        if (a.priority !== b.priority) return a.priority > b.priority;
+        return a.userId < b.userId;
+    };
+
+    const open = [...pairsById.entries()]
+        .filter(([id]) => !awardedTo.has(id))
+        .sort((a, b) => b[1][0].priority - a[1][0].priority || (a[0] < b[0] ? -1 : 1));
+
+    for (const [, pairs] of open) {
+        let done = false;
+        for (const pair of pairs) {
+            if (hasRoom(pair.userId)) {
+                give(pair);
+                backlogUsed.set(pair.userId, load(pair.userId) + 1);
+                done = true;
+                break;
+            }
+            for (const heldId of byUser.get(pair.userId) ?? []) {
+                let replacement: P | undefined;
+                for (const alt of pairsById.get(heldId) ?? []) {
+                    if (alt.userId === pair.userId || !hasRoom(alt.userId)) continue;
+                    if (!replacement || better(alt, replacement)) replacement = alt;
+                }
+                if (!replacement) continue;
+                byUser.get(pair.userId)!.delete(heldId);
+                give(replacement);
+                backlogUsed.set(replacement.userId, load(replacement.userId) + 1);
+                give(pair);
+                done = true;
+                break;
+            }
+            if (done) break;
+        }
+    }
+
+    return [...awardedTo.values()];
+}

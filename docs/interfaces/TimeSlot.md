@@ -58,7 +58,7 @@ accurate picture of who is actually available.
 
 #### Defined in
 
-[src/types/matcher.ts:119](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L119)
+[src/types/matcher.ts:119](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L119)
 
 ___
 
@@ -72,7 +72,7 @@ ignored rather than half-applied.
 
 #### Defined in
 
-[src/types/matcher.ts:112](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L112)
+[src/types/matcher.ts:112](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L112)
 
 ___
 
@@ -89,7 +89,7 @@ What happens if `startAt` arrives with nobody booked.
 
 #### Defined in
 
-[src/types/matcher.ts:128](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L128)
+[src/types/matcher.ts:128](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L128)
 
 ___
 
@@ -101,4 +101,4 @@ Epoch milliseconds at which the work is performed.
 
 #### Defined in
 
-[src/types/matcher.ts:106](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L106)
+[src/types/matcher.ts:106](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L106)

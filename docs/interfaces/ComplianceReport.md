@@ -23,7 +23,7 @@
 
 #### Defined in
 
-[src/scheduling/operations.ts:63](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L63)
+[src/scheduling/operations.ts:70](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L70)
 
 ___
 
@@ -35,7 +35,7 @@ Planned against contracted hours — the same summary the solver reports for the
 
 #### Defined in
 
-[src/scheduling/operations.ts:79](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L79)
+[src/scheduling/operations.ts:86](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L86)
 
 ___
 
@@ -47,7 +47,7 @@ Whether all headcount and skill coverage requirements are met.
 
 #### Defined in
 
-[src/scheduling/operations.ts:65](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L65)
+[src/scheduling/operations.ts:72](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L72)
 
 ___
 
@@ -62,19 +62,19 @@ never validate as "compliant but owing nothing".
 
 #### Defined in
 
-[src/scheduling/operations.ts:77](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L77)
+[src/scheduling/operations.ts:84](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L84)
 
 ___
 
 ### preferences
 
-• **preferences**: `EmployeePreferenceReport`[]
+• **preferences**: [`EmployeePreferenceReport`](EmployeePreferenceReport.md)[]
 
 How each stated preference fared — the same report the solver attaches.
 
 #### Defined in
 
-[src/scheduling/operations.ts:81](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L81)
+[src/scheduling/operations.ts:88](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L88)
 
 ___
 
@@ -86,7 +86,7 @@ A fully covered roster with no hard breaches.
 
 #### Defined in
 
-[src/scheduling/operations.ts:67](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L67)
+[src/scheduling/operations.ts:74](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L74)
 
 ___
 
@@ -98,7 +98,7 @@ Per-assignment verdicts for every rule that had something to say.
 
 #### Defined in
 
-[src/scheduling/operations.ts:70](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L70)
+[src/scheduling/operations.ts:77](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L77)
 
 ___
 
@@ -108,4 +108,4 @@ ___
 
 #### Defined in
 
-[src/scheduling/operations.ts:68](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/operations.ts#L68)
+[src/scheduling/operations.ts:75](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/operations.ts#L75)

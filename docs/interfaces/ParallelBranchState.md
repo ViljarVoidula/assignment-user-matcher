@@ -10,6 +10,7 @@ Tracks the state of a parallel execution branch
 
 - [assignmentId](ParallelBranchState.md#assignmentid)
 - [result](ParallelBranchState.md#result)
+- [retryCount](ParallelBranchState.md#retrycount)
 - [status](ParallelBranchState.md#status)
 - [stepId](ParallelBranchState.md#stepid)
 
@@ -21,7 +22,7 @@ Tracks the state of a parallel execution branch
 
 #### Defined in
 
-[src/types/matcher.ts:1894](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1894)
+[src/types/matcher.ts:1986](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1986)
 
 ___
 
@@ -31,7 +32,19 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:1896](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1896)
+[src/types/matcher.ts:1988](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1988)
+
+___
+
+### retryCount
+
+• `Optional` **retryCount**: `number`
+
+Retries this branch has used (`failurePolicy: 'retry'`), against its step's `maxRetries`
+
+#### Defined in
+
+[src/types/matcher.ts:1990](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1990)
 
 ___
 
@@ -41,7 +54,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:1895](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1895)
+[src/types/matcher.ts:1987](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1987)
 
 ___
 
@@ -51,4 +64,4 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:1893](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L1893)
+[src/types/matcher.ts:1985](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L1985)

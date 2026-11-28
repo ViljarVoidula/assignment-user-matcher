@@ -364,6 +364,183 @@ describe('Fair Tiebreaker load balancing (fairnessLoadPenalty / fairnessTieBand)
         expect((await matcher.getCurrentAssignmentsForUser('hoarder')).length).to.equal(0);
     });
 
+    // The preset guardrail averages over the whole team, so a small pool of
+    // specialists doing work nobody else can take hits it while the rest of
+    // the team sits at zero grants. Capping them then strands work nobody
+    // under the cap could have taken: the guardrail must only redirect
+    // contested work, never keep uncontested work from an idle worker.
+    for (const fairness of ['balanced', 'spread-work'] as const) {
+        for (const gate of ['skillThresholds', 'tags'] as const) {
+            it(`${fairness} guardrail never strands work only capped users can take (${gate})`, async function () {
+                const matcher = new Matcher(redisClient, {
+                    redisPrefix: 'fair_auto_cap_uncontested_test:',
+                    maxUserBacklogSize: 2,
+                    relevantBatchSize: 20,
+                    enableDefaultMatching: false,
+                    fairness,
+                });
+                await matcher.redisClient.flushDb();
+
+                for (const id of ['kadri', 'mart']) {
+                    await matcher.addUser({
+                        id,
+                        tags: ['e_residency', 'lang:et'],
+                        routingWeights: { e_residency: 95, 'lang:et': 90 },
+                    });
+                }
+                for (let i = 1; i <= 8; i++) {
+                    await matcher.addUser({
+                        id: `clerk-${i}`,
+                        tags: ['id_card', 'lang:et'],
+                        routingWeights:
+                            gate === 'skillThresholds' ? { id_card: 90, 'lang:et': 80, e_residency: 30 } : { id_card: 90 },
+                    });
+                }
+                for (let i = 1; i <= 5; i++) {
+                    await matcher.addAssignment({
+                        id: `e-res-${i}`,
+                        tags: ['e_residency', 'lang:et'],
+                        priority: 100,
+                        ...(gate === 'skillThresholds' ? { skillThresholds: { e_residency: 85 } } : {}),
+                    });
+                }
+
+                // First pass: each specialist fills their backlog of 2, then clears it.
+                await matcher.matchUsersAssignments();
+                for (const uid of ['kadri', 'mart']) {
+                    const held = await matcher.getCurrentAssignmentsForUser(uid);
+                    expect(held.length, `${uid} first pass`).to.equal(2);
+                    for (const aid of held) {
+                        await matcher.acceptAssignment(uid, aid);
+                        await matcher.completeAssignment(uid, aid);
+                    }
+                }
+
+                // Team average is 4/10 grants, so the cap is the floor of 2 and
+                // both specialists are at it. Nobody else can take e-res-5.
+                await matcher.matchUsersAssignments();
+                const kadri = await matcher.getCurrentAssignmentsForUser('kadri');
+                const mart = await matcher.getCurrentAssignmentsForUser('mart');
+                expect([...kadri, ...mart]).to.deep.equal(['e-res-5']);
+            });
+        }
+    }
+
+    it('guardrail still spills contested work to an uncapped peer before a capped one gets any', async function () {
+        const matcher = new Matcher(redisClient, {
+            redisPrefix: 'fair_auto_cap_spill_test:',
+            maxUserBacklogSize: 2,
+            relevantBatchSize: 20,
+            fairness: 'balanced',
+        });
+        await matcher.redisClient.flushDb();
+
+        await matcher.addUser({ id: 'hoarder', tags: ['plumbing'], routingWeights: { plumbing: 200 } });
+        await matcher.addUser({ id: 'idle', tags: ['plumbing'], routingWeights: { plumbing: 100 } });
+        const now = Date.now();
+        await matcher.redisClient.zAdd(
+            'fair_auto_cap_spill_test:user:hoarder:window-grants',
+            Array.from({ length: 40 }, (_, i) => ({ score: now, value: `${now}:${i}` })),
+        );
+        for (let i = 1; i <= 3; i++) {
+            await matcher.addAssignment({ id: `job-${i}`, tags: ['plumbing'], priority: 100 });
+        }
+        await matcher.matchUsersAssignments();
+
+        // idle is under the cap and takes what its backlog allows; only the
+        // job nobody under the cap can hold goes to the capped hoarder.
+        expect((await matcher.getCurrentAssignmentsForUser('idle')).length).to.equal(2);
+        expect((await matcher.getCurrentAssignmentsForUser('hoarder')).length).to.equal(1);
+    });
+
+    it('an explicit fairnessMaxPerWindow stays a hard limit under a preset', async function () {
+        const matcher = new Matcher(redisClient, {
+            redisPrefix: 'fair_explicit_preset_test:',
+            maxUserBacklogSize: 2,
+            relevantBatchSize: 20,
+            fairness: 'balanced',
+            fairnessMaxPerWindow: 2,
+        });
+        await matcher.redisClient.flushDb();
+
+        await matcher.addUser({ id: 'solo', tags: ['plumbing'], routingWeights: { plumbing: 100 } });
+        const now = Date.now();
+        await matcher.redisClient.zAdd(
+            'fair_explicit_preset_test:user:solo:window-grants',
+            [0, 1].map((i) => ({ score: now, value: `${now}:${i}` })),
+        );
+        await matcher.addAssignment({ id: 'job-1', tags: ['plumbing'], priority: 100 });
+        await matcher.matchUsersAssignments();
+
+        // Only solo can take job-1, yet the explicit cap holds it back.
+        expect(await matcher.getCurrentAssignmentsForUser('solo')).to.deep.equal([]);
+    });
+
+    it('guardrail fallback respects user.maxBacklogSize and records its grants in the window', async function () {
+        const matcher = new Matcher(redisClient, {
+            redisPrefix: 'fair_auto_cap_fallback_test:',
+            maxUserBacklogSize: 5,
+            relevantBatchSize: 20,
+            enableDefaultMatching: false,
+            fairness: 'spread-work',
+        });
+        await matcher.redisClient.flushDb();
+
+        await matcher.addUser({ id: 'spec', tags: ['x'], routingWeights: { x: 100 }, maxBacklogSize: 1 });
+        for (let i = 1; i <= 9; i++) {
+            await matcher.addUser({ id: `other-${i}`, tags: ['y'], routingWeights: { y: 100 } });
+        }
+        const windowKey = 'fair_auto_cap_fallback_test:user:spec:window-grants';
+        const now = Date.now();
+        await matcher.redisClient.zAdd(
+            windowKey,
+            Array.from({ length: 30 }, (_, i) => ({ score: now, value: `${now}:${i}` })),
+        );
+        for (let i = 1; i <= 3; i++) {
+            await matcher.addAssignment({ id: `job-${i}`, tags: ['x'], priority: 100 });
+        }
+        await matcher.matchUsersAssignments();
+
+        expect((await matcher.getCurrentAssignmentsForUser('spec')).length).to.equal(1);
+        expect(await matcher.redisClient.zCard(windowKey)).to.equal(31);
+    });
+
+    it('workflow-targeted handoffs still reach a user at the preset guardrail, once', async function () {
+        const matcher = new Matcher(redisClient, {
+            redisPrefix: 'fair_auto_cap_wf_test:',
+            maxUserBacklogSize: 5,
+            relevantBatchSize: 20,
+            enableDefaultMatching: false,
+            enableWorkflows: true,
+            fairness: 'balanced',
+        });
+        await matcher.redisClient.flushDb();
+
+        await matcher.addUser({ id: 'spec', tags: ['x'], routingWeights: { x: 100 } });
+        for (let i = 1; i <= 9; i++) {
+            await matcher.addUser({ id: `other-${i}`, tags: ['y'], routingWeights: { y: 100 } });
+        }
+        const now = Date.now();
+        await matcher.redisClient.zAdd(
+            'fair_auto_cap_wf_test:user:spec:window-grants',
+            Array.from({ length: 30 }, (_, i) => ({ score: now, value: `${now}:${i}` })),
+        );
+        await matcher.addAssignment({
+            id: 'wf-assignment',
+            tags: ['workflow-only'],
+            priority: 100,
+            _targetUserId: 'spec',
+            _workflowInstanceId: 'wf-instance-1',
+        });
+        await matcher.addAssignment({ id: 'job-1', tags: ['x'], priority: 100 });
+        await matcher.matchUsersAssignments();
+
+        const held = await matcher.getCurrentAssignmentsForUser('spec');
+        expect([...held].sort()).to.deep.equal(['job-1', 'wf-assignment']);
+        expect(await matcher.redisClient.sCard('fair_auto_cap_wf_test:user:spec:assignments')).to.equal(2);
+        await matcher.stopOrchestrator();
+    });
+
     it('fairnessMaxPerWindow: Infinity opts out of the preset guardrail', async function () {
         const matcher = new Matcher(redisClient, {
             redisPrefix: 'fair_auto_opt_out_test:',

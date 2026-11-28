@@ -39,7 +39,7 @@ person's history to answer a window question.
 
 #### Defined in
 
-[src/scheduling/engine/timeline.ts:401](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/engine/timeline.ts#L401)
+[src/scheduling/engine/timeline.ts:424](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/engine/timeline.ts#L424)
 
 ## Methods
 
@@ -60,7 +60,7 @@ person's history to answer a window question.
 
 #### Defined in
 
-[src/scheduling/engine/timeline.ts:417](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/engine/timeline.ts#L417)
+[src/scheduling/engine/timeline.ts:440](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/engine/timeline.ts#L440)
 
 ___
 
@@ -82,7 +82,7 @@ The person's timeline, created empty on first use.
 
 #### Defined in
 
-[src/scheduling/engine/timeline.ts:408](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/engine/timeline.ts#L408)
+[src/scheduling/engine/timeline.ts:431](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/engine/timeline.ts#L431)
 
 ___
 
@@ -96,7 +96,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/engine/timeline.ts:425](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/engine/timeline.ts#L425)
+[src/scheduling/engine/timeline.ts:448](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/engine/timeline.ts#L448)
 
 ___
 
@@ -117,4 +117,4 @@ ___
 
 #### Defined in
 
-[src/scheduling/engine/timeline.ts:421](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/engine/timeline.ts#L421)
+[src/scheduling/engine/timeline.ts:444](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/engine/timeline.ts#L444)

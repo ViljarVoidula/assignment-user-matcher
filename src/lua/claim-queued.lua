@@ -14,20 +14,35 @@
 -- KEYS[3] = pending expiry zset (score = response deadline)
 -- KEYS[4] = assignment owner hash (assignmentId -> userId)
 -- KEYS[5] = learning stats hash
+-- KEYS[6] = the worker's backlog set (members 'assignment:<id>')
 --
 -- ARGV[1] = the worker's user id
 -- ARGV[2] = decision TTL in ms
--- then seven fields per assignment:
+-- ARGV[3] = backlog limit ('' = no limit)
+-- then eight fields per assignment:
 --   id, pending JSON, deadline (epoch ms), decision key ('' = no decision),
---   decision JSON, decision pointer key, decision id
+--   decision JSON, decision pointer key, decision id,
+--   '1' when the id is exempt from the backlog limit (workflow handoffs)
 --
--- Returns one integer per assignment, in order: 1 won, 0 lost.
+-- The backlog limit is checked here, not by the caller: callers read the
+-- backlog earlier, and two passes that both read it as having room would
+-- otherwise both fill it. Won ids join the backlog set in the same step.
+--
+-- Returns one integer per assignment, in order: 1 won, 0 lost (another
+-- caller already took it), -1 not claimed because the backlog is full (the
+-- assignment is still queued).
 
 local won = {}
 local decisions = 0
-for i = 3, #ARGV, 7 do
+local limit = tonumber(ARGV[3])
+local held = redis.call('SCARD', KEYS[6])
+for i = 4, #ARGV, 8 do
     local id = ARGV[i]
-    if redis.call('HDEL', KEYS[1], id) == 1 then
+    local member = 'assignment:' .. id
+    local limited = limit ~= nil and ARGV[i + 7] ~= '1'
+    if limited and held >= limit and redis.call('SISMEMBER', KEYS[6], member) == 0 then
+        won[#won + 1] = -1
+    elseif redis.call('HDEL', KEYS[1], id) == 1 then
         redis.call('HSET', KEYS[2], id, ARGV[i + 1])
         redis.call('ZADD', KEYS[3], ARGV[i + 2], id)
         redis.call('HSET', KEYS[4], id, ARGV[1])
@@ -36,6 +51,7 @@ for i = 3, #ARGV, 7 do
             redis.call('SET', ARGV[i + 5], ARGV[i + 6], 'PX', ARGV[2])
             decisions = decisions + 1
         end
+        held = held + redis.call('SADD', KEYS[6], member)
         won[#won + 1] = 1
     else
         won[#won + 1] = 0

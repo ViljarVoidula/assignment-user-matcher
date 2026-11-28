@@ -31,7 +31,7 @@ Independent attempts backing the estimate
 
 #### Defined in
 
-[src/types/matcher.ts:2388](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2388)
+[src/types/matcher.ts:2496](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2496)
 
 ___
 
@@ -43,7 +43,7 @@ Configured decay half-life, if any
 
 #### Defined in
 
-[src/types/matcher.ts:2394](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2394)
+[src/types/matcher.ts:2502](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2502)
 
 ___
 
@@ -55,7 +55,7 @@ What happened, and why
 
 #### Defined in
 
-[src/types/matcher.ts:2379](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2379)
+[src/types/matcher.ts:2487](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2487)
 
 ___
 
@@ -67,7 +67,7 @@ Kish effective sample size after decay
 
 #### Defined in
 
-[src/types/matcher.ts:2390](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2390)
+[src/types/matcher.ts:2498](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2498)
 
 ___
 
@@ -79,7 +79,7 @@ Posterior mean reward estimate
 
 #### Defined in
 
-[src/types/matcher.ts:2381](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2381)
+[src/types/matcher.ts:2489](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2489)
 
 ___
 
@@ -91,7 +91,7 @@ Epoch ms of the most recent observation
 
 #### Defined in
 
-[src/types/matcher.ts:2392](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2392)
+[src/types/matcher.ts:2500](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2500)
 
 ___
 
@@ -103,7 +103,7 @@ Lower/upper credible bounds at the configured z
 
 #### Defined in
 
-[src/types/matcher.ts:2385](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2385)
+[src/types/matcher.ts:2493](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2493)
 
 ___
 
@@ -115,7 +115,7 @@ Epoch ms at which a lapsed veto would be reassessed
 
 #### Defined in
 
-[src/types/matcher.ts:2396](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2396)
+[src/types/matcher.ts:2504](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2504)
 
 ___
 
@@ -125,7 +125,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:2375](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2375)
+[src/types/matcher.ts:2483](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2483)
 
 ___
 
@@ -137,7 +137,7 @@ Posterior standard error of that estimate
 
 #### Defined in
 
-[src/types/matcher.ts:2383](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2383)
+[src/types/matcher.ts:2491](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2491)
 
 ___
 
@@ -147,7 +147,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:2386](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2386)
+[src/types/matcher.ts:2494](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2494)
 
 ___
 
@@ -159,4 +159,4 @@ The weight this tag was assigned
 
 #### Defined in
 
-[src/types/matcher.ts:2377](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2377)
+[src/types/matcher.ts:2485](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2485)

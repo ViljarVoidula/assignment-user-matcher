@@ -23,7 +23,7 @@ Optional proficiency; group-composition rules can require a minimum.
 
 #### Defined in
 
-[src/scheduling/types.ts:83](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L83)
+[src/scheduling/types.ts:87](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L87)
 
 ___
 
@@ -35,7 +35,7 @@ Matches `ShiftTemplate.tagRequirements` keys and `requiredTags`.
 
 #### Defined in
 
-[src/scheduling/types.ts:81](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L81)
+[src/scheduling/types.ts:85](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L85)
 
 ___
 
@@ -47,7 +47,7 @@ Inclusive ISO date the qualification becomes valid.
 
 #### Defined in
 
-[src/scheduling/types.ts:85](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L85)
+[src/scheduling/types.ts:89](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L89)
 
 ___
 
@@ -59,4 +59,4 @@ Inclusive ISO date the qualification expires. A shift after this is ineligible.
 
 #### Defined in
 
-[src/scheduling/types.ts:87](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L87)
+[src/scheduling/types.ts:91](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L91)

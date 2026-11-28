@@ -18,12 +18,14 @@ The full scheduling problem.
 - [objective](ScheduleInput.md#objective)
 - [objectives](ScheduleInput.md#objectives)
 - [onProgress](ScheduleInput.md#onprogress)
+- [onSearch](ScheduleInput.md#onsearch)
 - [period](ScheduleInput.md#period)
 - [pinned](ScheduleInput.md#pinned)
 - [published](ScheduleInput.md#published)
 - [rules](ScheduleInput.md#rules)
 - [seed](ScheduleInput.md#seed)
 - [shifts](ScheduleInput.md#shifts)
+- [shouldStop](ScheduleInput.md#shouldstop)
 - [sites](ScheduleInput.md#sites)
 - [timeBudgetMs](ScheduleInput.md#timebudgetms)
 - [travelSpeedKmh](ScheduleInput.md#travelspeedkmh)
@@ -38,7 +40,7 @@ Absences that block assignment and may be neutral in rolling averages.
 
 #### Defined in
 
-[src/scheduling/types.ts:894](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L894)
+[src/scheduling/types.ts:898](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L898)
 
 ___
 
@@ -55,7 +57,7 @@ so runs stay deterministic and replayable.
 
 #### Defined in
 
-[src/scheduling/types.ts:890](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L890)
+[src/scheduling/types.ts:894](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L894)
 
 ___
 
@@ -74,7 +76,7 @@ Public holidays and closures, as ISO dates.
 
 #### Defined in
 
-[src/scheduling/types.ts:872](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L872)
+[src/scheduling/types.ts:876](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L876)
 
 ___
 
@@ -84,7 +86,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/types.ts:857](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L857)
+[src/scheduling/types.ts:861](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L861)
 
 ___
 
@@ -94,7 +96,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/types.ts:852](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L852)
+[src/scheduling/types.ts:856](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L856)
 
 ___
 
@@ -109,7 +111,7 @@ construction, because an 11h rest rule cannot see the shift that ended at
 
 #### Defined in
 
-[src/scheduling/types.ts:879](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L879)
+[src/scheduling/types.ts:883](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L883)
 
 ___
 
@@ -121,7 +123,7 @@ Fixed search iteration limit. Without timeBudgetMs, runs deterministically to th
 
 #### Defined in
 
-[src/scheduling/types.ts:863](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L863)
+[src/scheduling/types.ts:867](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L867)
 
 ___
 
@@ -131,7 +133,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/types.ts:854](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L854)
+[src/scheduling/types.ts:858](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L858)
 
 ___
 
@@ -143,7 +145,7 @@ Weights of optional soft-objective terms. Omitted terms stay out of the solve.
 
 #### Defined in
 
-[src/scheduling/types.ts:856](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L856)
+[src/scheduling/types.ts:860](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L860)
 
 ___
 
@@ -151,7 +153,9 @@ ___
 
 • `Optional` **onProgress**: (`best`: [`ScheduleResult`](ScheduleResult.md)) => `void`
 
-Called with the best roster so far as the search improves it.
+Called with the best roster so far as the search improves it. Each call
+builds a full result — every rule judged on every pair — so on a large
+roster it costs real search time; `onSearch` is the cheap alternative.
 
 #### Type declaration
 
@@ -169,7 +173,35 @@ Called with the best roster so far as the search improves it.
 
 #### Defined in
 
-[src/scheduling/types.ts:896](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L896)
+[src/scheduling/types.ts:904](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L904)
+
+___
+
+### onSearch
+
+• `Optional` **onSearch**: (`progress`: [`SearchProgress`](SearchProgress.md)) => `void`
+
+Counts only, cheap enough to show a live progress bar: called once when
+the first complete draft exists (`phase: 'draft'`) and after every
+search round (`phase: 'improving'`), always about the best roster so far.
+
+#### Type declaration
+
+▸ (`progress`): `void`
+
+##### Parameters
+
+| Name | Type |
+| :------ | :------ |
+| `progress` | [`SearchProgress`](SearchProgress.md) |
+
+##### Returns
+
+`void`
+
+#### Defined in
+
+[src/scheduling/types.ts:910](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L910)
 
 ___
 
@@ -189,7 +221,7 @@ Inclusive ISO date range, plus the zone its wall-clock times are read in.
 
 #### Defined in
 
-[src/scheduling/types.ts:851](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L851)
+[src/scheduling/types.ts:855](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L855)
 
 ___
 
@@ -201,7 +233,7 @@ Pairs the solver may not move.
 
 #### Defined in
 
-[src/scheduling/types.ts:892](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L892)
+[src/scheduling/types.ts:896](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L896)
 
 ___
 
@@ -220,7 +252,7 @@ A published roster, which anchors the notice clock and the perturbation objectiv
 
 #### Defined in
 
-[src/scheduling/types.ts:881](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L881)
+[src/scheduling/types.ts:885](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L885)
 
 ___
 
@@ -232,7 +264,7 @@ The labour-law layer. Omit for a plain feasibility solve.
 
 #### Defined in
 
-[src/scheduling/types.ts:866](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L866)
+[src/scheduling/types.ts:870](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L870)
 
 ___
 
@@ -244,7 +276,7 @@ Seed for reproducible runs.
 
 #### Defined in
 
-[src/scheduling/types.ts:859](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L859)
+[src/scheduling/types.ts:863](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L863)
 
 ___
 
@@ -254,7 +286,30 @@ ___
 
 #### Defined in
 
-[src/scheduling/types.ts:853](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L853)
+[src/scheduling/types.ts:857](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L857)
+
+___
+
+### shouldStop
+
+• `Optional` **shouldStop**: () => `boolean`
+
+Asked between search rounds. Returning `true` ends the search early and
+returns the best roster found so far — every search round starts from
+a complete roster, so stopping never leaves one half-built. Construction
+itself is not interrupted. Lets a caller offer "use the draft now".
+
+#### Type declaration
+
+▸ (): `boolean`
+
+##### Returns
+
+`boolean`
+
+#### Defined in
+
+[src/scheduling/types.ts:917](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L917)
 
 ___
 
@@ -266,7 +321,7 @@ Site registry. Required for multi-site travel-gap, distance-aware ranking and ho
 
 #### Defined in
 
-[src/scheduling/types.ts:868](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L868)
+[src/scheduling/types.ts:872](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L872)
 
 ___
 
@@ -278,7 +333,7 @@ Wall-clock budget for the improvement loop. Default 10_000.
 
 #### Defined in
 
-[src/scheduling/types.ts:861](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L861)
+[src/scheduling/types.ts:865](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L865)
 
 ___
 
@@ -290,4 +345,4 @@ Fallback speed (km/h) used to derive travel minutes from haversine distance when
 
 #### Defined in
 
-[src/scheduling/types.ts:870](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L870)
+[src/scheduling/types.ts:874](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L874)

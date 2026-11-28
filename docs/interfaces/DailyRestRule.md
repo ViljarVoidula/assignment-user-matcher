@@ -27,7 +27,7 @@ a window instead (DE 28 days, AT 10).
 
 #### Defined in
 
-[src/scheduling/types.ts:331](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L331)
+[src/scheduling/types.ts:335](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L335)
 
 ___
 
@@ -39,7 +39,7 @@ e.g. 660 (EU floor), 720 (ES, RO), 540 (FI period work).
 
 #### Defined in
 
-[src/scheduling/types.ts:319](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L319)
+[src/scheduling/types.ts:323](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L323)
 
 ___
 
@@ -52,7 +52,7 @@ A clock band the rest must contain. Sweden requires the 11h to include
 
 #### Defined in
 
-[src/scheduling/types.ts:336](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L336)
+[src/scheduling/types.ts:340](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L340)
 
 ___
 
@@ -64,7 +64,7 @@ Window the rest must fit in. Defaults to 1440 — "in every rolling 24h".
 
 #### Defined in
 
-[src/scheduling/types.ts:321](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L321)
+[src/scheduling/types.ts:325](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L325)
 
 ___
 
@@ -76,7 +76,7 @@ Floor a permitted derogation may reduce rest to (NL/DK/CZ 480, FR 540).
 
 #### Defined in
 
-[src/scheduling/types.ts:323](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L323)
+[src/scheduling/types.ts:327](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L327)
 
 ___
 
@@ -95,4 +95,4 @@ How often the reduction may be used, e.g. NL's "once per 7×24h".
 
 #### Defined in
 
-[src/scheduling/types.ts:325](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L325)
+[src/scheduling/types.ts:329](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L329)

@@ -32,7 +32,7 @@ Caller-supplied absences covering the slot. Refuses the booking.
 
 #### Defined in
 
-[src/types/matcher.ts:201](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L201)
+[src/types/matcher.ts:201](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L201)
 
 ___
 
@@ -44,7 +44,7 @@ Whether a booking for this worker would go through right now.
 
 #### Defined in
 
-[src/types/matcher.ts:195](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L195)
+[src/types/matcher.ts:195](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L195)
 
 ___
 
@@ -56,7 +56,7 @@ An appointment already on them that overlaps this one.
 
 #### Defined in
 
-[src/types/matcher.ts:199](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L199)
+[src/types/matcher.ts:199](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L199)
 
 ___
 
@@ -68,7 +68,7 @@ Base priority + score + geo boost + learning boost.
 
 #### Defined in
 
-[src/types/matcher.ts:193](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L193)
+[src/types/matcher.ts:193](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L193)
 
 ___
 
@@ -80,7 +80,7 @@ Why they are or are not eligible, in `explainMatch`'s vocabulary.
 
 #### Defined in
 
-[src/types/matcher.ts:197](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L197)
+[src/types/matcher.ts:197](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L197)
 
 ___
 
@@ -92,7 +92,7 @@ Pure match score, as `explainMatch` reports it.
 
 #### Defined in
 
-[src/types/matcher.ts:191](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L191)
+[src/types/matcher.ts:191](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L191)
 
 ___
 
@@ -102,7 +102,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:189](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L189)
+[src/types/matcher.ts:189](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L189)
 
 ___
 
@@ -114,4 +114,4 @@ Caller-supplied soft conflicts. Allows the booking, recorded on it.
 
 #### Defined in
 
-[src/types/matcher.ts:203](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L203)
+[src/types/matcher.ts:203](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L203)

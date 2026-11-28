@@ -826,6 +826,15 @@ export type MatchTraceReason =
     | { kind: 'geoBoost'; boost: number }
     /** The user's backlog is at `maxUserBacklogSize` */
     | { kind: 'backlogFull'; backlog: number; limit: number }
+    /**
+     * The user has had `grants` assignments in the rolling fairness window
+     * and is at the window cap `limit`. With an explicit
+     * `fairnessMaxPerWindow` (`auto: false`) the user receives nothing more
+     * until the window rolls. Under the preset guardrail (`auto: true`) the
+     * user stays eligible but only receives work nobody under the cap could
+     * take in that pass.
+     */
+    | { kind: 'windowCap'; grants: number; limit: number; auto: boolean }
     /** The user is paused (`pauseUser()`) and receives no new assignments */
     | { kind: 'paused' }
     /** Learning-layer re-ranking contribution (zero influence when `shadowMode`) */
@@ -1375,7 +1384,11 @@ export type MatcherOptions = {
      * guardrail by default: nobody receives at more than double the team's
      * average grant rate over `fairnessWindowMs` (one hour unless changed) —
      * see `fairnessMaxPerWindow` to set an explicit ceiling instead, or pass
-     * `Infinity` there to opt out.
+     * `Infinity` there to opt out. Both presets also favour keeping people
+     * busy over strict best score: if the best-score choice would leave work
+     * queued that only one full user can do, and another user with room can
+     * take what that user was given, the two are swapped. `'best-match'`
+     * never swaps.
      * Setting `fairnessLoadPenalty` / `fairnessTieBand` explicitly overrides
      * the derived values; setting `fairness` overrides
      * `enableFairTiebreaker`. Switchable at runtime via `setFairness(mode)`;
@@ -1399,9 +1412,24 @@ export type MatcherOptions = {
      * When left undefined, the `'balanced'` / `'spread-work'` presets supply
      * a team-relative guardrail automatically: `max(maxUserBacklogSize,
      * 2 x the team's average grants in the window)`, recomputed each pass, so
-     * it adapts to any deployment's volume without configuration. Set an
-     * explicit number to pin the ceiling, or `Infinity` to disable the
-     * window cap entirely.
+     * it adapts to any deployment's volume without configuration. Unlike an
+     * explicit cap, this guardrail only redirects work and never holds it
+     * back: a user at it still receives, within their backlog limit, any work
+     * that no user under it could take in the same pass — work only they are
+     * eligible for, or work left over because every user under the cap is at
+     * their backlog limit. Specialists whose work nobody else can do are
+     * therefore never left idle beside it. Before that fallback, a user under
+     * the cap whose candidate list was full looks past it, so work they could
+     * take is not handed to a capped user because it sorted outside their
+     * list. Set an explicit number to pin a hard ceiling, or `Infinity` to
+     * disable the window cap entirely.
+     *
+     * The window also applies to direct per-user passes
+     * (`matchUsersAssignments(userId)`): an explicit cap limits their
+     * tag-scored grants, and their grants count toward the window. Users at
+     * an explicit cap show as ineligible in `explainMatch()` / `auditQueue()`
+     * with a `windowCap` reason; under the preset guardrail, pass decision
+     * traces mark users at it (still eligible) with the same reason.
      */
     fairnessMaxPerWindow?: number;
     /**

@@ -27,7 +27,7 @@ import {
     type UpdateAssignmentResult,
 } from './updates/assignment-update';
 import { calculateMatchScore, calculateDefaultPriority, explainMatchScore } from './scoring/match-score';
-import { arbitrateFair, resolveFairnessKnobs } from './scoring/fair-arbitration';
+import { arbitrateFair, resolveFairnessKnobs, swapToFillIdle } from './scoring/fair-arbitration';
 import {
     escalateAssignment,
     escalationLevelOf,
@@ -1167,11 +1167,12 @@ export default class AssignmentMatcher implements WorkflowHost {
         ownerId: string | null,
         modelWeights?: Record<string, string>,
     ): Promise<MatchCandidateTrace> {
-        const [isRejected, backlog, isPaused, cooldownUntil] = await Promise.all([
+        const [isRejected, backlog, isPaused, cooldownUntil, windowGrants] = await Promise.all([
             this.redisClient.sIsMember(this.keys.userRejected(user.id), assignmentId),
             this.redisClient.sCard(this.keys.userAssignments(user.id)),
             this.redisClient.sIsMember(this.keys.pausedUsers(), user.id),
             this.redisClient.zScore(this.keys.userOfferCooldown(user.id), assignmentId),
+            this.windowPolicy().explicitCap !== undefined ? this.windowGrants(user.id) : Promise.resolve(undefined),
         ]);
         return this.evaluateCandidateForAssignment(user, assignment, tagsCsv, basePriority, modelWeights, {
             assignmentId,
@@ -1180,6 +1181,7 @@ export default class AssignmentMatcher implements WorkflowHost {
             cooldownUntil: cooldownUntil === null ? null : Number(cooldownUntil),
             backlog,
             isPaused: Boolean(isPaused),
+            windowGrants,
         });
     }
 
@@ -1201,6 +1203,8 @@ export default class AssignmentMatcher implements WorkflowHost {
             cooldownUntil?: number | null;
             backlog?: number;
             isPaused?: boolean;
+            /** Grants in the fairness window; given only under an explicit cap. */
+            windowGrants?: number;
         },
     ): Promise<MatchCandidateTrace> {
         const reasons: MatchTraceReason[] = [];
@@ -1232,6 +1236,19 @@ export default class AssignmentMatcher implements WorkflowHost {
         const backlogLimit = this.backlogLimitFor(user);
         if (backlog >= backlogLimit) {
             reasons.push({ kind: 'backlogFull', backlog, limit: backlogLimit });
+            eligible = false;
+        }
+        const explicitWindowCap = this.windowPolicy().explicitCap;
+        // A workflow handoff to this user bypasses the window, so the cap
+        // never makes its own target ineligible.
+        const isHandoffTarget = (assignment as { _targetUserId?: string })._targetUserId === user.id;
+        if (
+            !isHandoffTarget &&
+            explicitWindowCap !== undefined &&
+            opts.windowGrants !== undefined &&
+            opts.windowGrants >= explicitWindowCap
+        ) {
+            reasons.push({ kind: 'windowCap', grants: opts.windowGrants, limit: explicitWindowCap, auto: false });
             eligible = false;
         }
 
@@ -1495,6 +1512,14 @@ export default class AssignmentMatcher implements WorkflowHost {
                 ),
             ),
         );
+        const windowGrantsByUser =
+            this.windowPolicy().explicitCap !== undefined
+                ? new Map<string, number>(
+                      await Promise.all(
+                          users.map(async (user) => [user.id, await this.windowGrants(user.id)] as [string, number]),
+                      ),
+                  )
+                : undefined;
 
         // Score contributions and annotations — everything else in a
         // candidate's reason list marks a blocker.
@@ -1530,6 +1555,7 @@ export default class AssignmentMatcher implements WorkflowHost {
                         cooldownUntil: cooldownUntil === null ? null : Number(cooldownUntil),
                         backlog: backlogs.get(user.id) ?? 0,
                         isPaused: paused.has(user.id),
+                        windowGrants: windowGrantsByUser?.get(user.id),
                     });
                 }),
             );
@@ -1662,18 +1688,30 @@ export default class AssignmentMatcher implements WorkflowHost {
      * matching pass until actioned; only first-time grants deserve a decision
      * trace. Reads membership before the sAdd that follows.
      */
-    private async filterNewWorkflowGrants(
+    /**
+     * The workflow-targeted grants this call newly made: exactly the ones it
+     * claimed. One the user already held from an earlier pass is no longer
+     * queued, so it cannot be claimed again and is not counted.
+     */
+    private newWorkflowGrants(
         user: User,
         workflowTargeted: Array<{ id: string; priority: number }>,
-    ): Promise<Array<{ assignmentId: string; userId: string; priority: number }>> {
-        if (workflowTargeted.length === 0) return [];
-        const memberships = await this.redisClient.smIsMember(
-            this.keys.userAssignments(user.id),
-            workflowTargeted.map((w) => `assignment:${w.id}`),
-        );
+        claimedIds: Set<string>,
+    ): Array<{ assignmentId: string; userId: string; priority: number }> {
         return workflowTargeted
-            .filter((_, i) => !memberships[i])
+            .filter((w) => claimedIds.has(w.id))
             .map((w) => ({ assignmentId: w.id, userId: user.id, priority: w.priority }));
+    }
+
+    /**
+     * Re-adds backlog membership for targeted work this user already held
+     * from an earlier pass (an idempotent repair). Work claimed in this call
+     * is skipped: the claim wrote its membership, and adding it again here
+     * could resurrect an entry that a fast accept had already removed.
+     */
+    private async readdHeldTargeted(userId: string, held: Array<{ id: string }>, claimedIds: Set<string>): Promise<void> {
+        const members = held.filter((h) => !claimedIds.has(h.id)).map((h) => `assignment:${h.id}`);
+        if (members.length > 0) await this.redisClient.sAdd(this.keys.userAssignments(userId), members);
     }
 
     /** Reasons for one scored candidate evaluation (trace capture only). */
@@ -3445,11 +3483,60 @@ export default class AssignmentMatcher implements WorkflowHost {
         return { now, priors, performance };
     }
 
+    /**
+     * The rolling-window grant cap in force. It applies in the fair modes
+     * only: an explicit finite `fairnessMaxPerWindow` is a hard limit; with
+     * none, the 'balanced' / 'spread-work' presets derive a team-relative
+     * guardrail per bulk pass that only redirects contested work.
+     */
+    private windowPolicy(): { active: boolean; auto: boolean; explicitCap?: number } {
+        if (!this.enableFairTiebreaker) return { active: false, auto: false };
+        const cap = this.fairnessMaxPerWindow;
+        if (cap !== undefined) {
+            return Number.isFinite(cap) ? { active: true, auto: false, explicitCap: cap } : { active: false, auto: false };
+        }
+        const auto = this.fairnessMode === 'balanced' || this.fairnessMode === 'spread-work';
+        return { active: auto, auto };
+    }
+
+    /** Grants recorded for a user within the current fairness window. */
+    private async windowGrants(userId: string): Promise<number> {
+        return this.redisClient.zCount(this.keys.userWindowGrants(userId), Date.now() - this.fairnessWindowMs, '+inf');
+    }
+
+    /** Records tag-scored grants in a user's fairness window (one batch). */
+    private async recordWindowGrants(userId: string, assignmentIds: string[]): Promise<void> {
+        if (assignmentIds.length === 0) return;
+        const grantsKey = this.keys.userWindowGrants(userId);
+        const now = Date.now();
+        await this.redisClient
+            .multi()
+            .zRemRangeByScore(grantsKey, '-inf', now - this.fairnessWindowMs)
+            .zAdd(
+                grantsKey,
+                assignmentIds.map((id) => ({ score: now, value: `${now}:${id}` })),
+            )
+            .pExpire(grantsKey, this.fairnessWindowMs)
+            .exec();
+    }
+
     private async computeCandidatesForUser(
         user: User,
         capToBacklog = true,
         collector?: TraceCollector,
         grantBudget?: number,
+        /**
+         * Evaluate only these ids (those still in the user's candidate set),
+         * instead of paging through it. The fair path uses it to ask whether
+         * a user under the window cap can take specific work before that
+         * work falls back to a capped user.
+         */
+        onlyIds?: readonly string[],
+        /**
+         * Most tag-scored grants this call may add (capped mode). Workflow
+         * handoffs are not counted: they bypass the fairness window.
+         */
+        tagGrantBudget?: number,
     ): Promise<{
         userAssignments: Array<{ id: string; priority: number; tags?: string }>;
         selected: SelectedCandidate[];
@@ -3463,7 +3550,7 @@ export default class AssignmentMatcher implements WorkflowHost {
         // `grantBudget` (without it, a user holding work could be topped up to
         // 2×limit−1). capToBacklog=false (the fair path) keeps the full
         // candidate set for global arbitration.
-        const effectiveCap = capToBacklog
+        let effectiveCap = capToBacklog
             ? Math.max(0, grantBudget ?? this.backlogLimitFor(user))
             : this.backlogLimitFor(user);
 
@@ -3482,6 +3569,9 @@ export default class AssignmentMatcher implements WorkflowHost {
         // user (not drawn from the shared tag pool below), so the claim-race filtering
         // at the end of this function must never strip them out.
         const workflowTargetedCount = userAssignments.length;
+        if (capToBacklog && tagGrantBudget !== undefined) {
+            effectiveCap = Math.min(effectiveCap, workflowTargetedCount + Math.max(0, tagGrantBudget));
+        }
 
         // Priority 2: Build candidate assignments using per-tag zset union with user weights for scalability.
         const positiveWeights: Array<{ tag: string; weight: number }> = [];
@@ -3531,9 +3621,13 @@ export default class AssignmentMatcher implements WorkflowHost {
         const tempFinalKey = this.keys.tempUserFinal(user.id);
         const rejectedKey = this.keys.userRejected(user.id);
 
+        // Weights are negated so the candidate set's ascending order is best
+        // score first, ties in id order. Read the other way round, a page held
+        // the user's weakest and lowest-priority candidates, and urgent work
+        // behind relevantBatchSize lower-priority entries was never offered.
         const unionKeysWithWeights = expandedPositive.map((pw) => ({
             key: this.keys.tagAssignments(pw.tag),
-            weight: pw.weight,
+            weight: -pw.weight,
         }));
 
         const multi = this.redisClient.multi();
@@ -3576,8 +3670,8 @@ export default class AssignmentMatcher implements WorkflowHost {
 
         await multi.exec();
 
-        // Candidates are read in pages of relevantBatchSize, ascending score to
-        // preserve previous behavior on ties (lex ascending). CIDR, geo and
+        // Candidates are read in pages of relevantBatchSize, best score first
+        // (the set holds negated scores), ties in id order. CIDR, geo and
         // skillThresholds are checked here in JS, not in Redis, so a page can
         // come back fully filtered while eligible work sits behind it. A page
         // with no rejections ends the scan (the common path stays one read);
@@ -3598,11 +3692,24 @@ export default class AssignmentMatcher implements WorkflowHost {
         // already seen in this pass are skipped so a shift never selects one
         // assignment twice.
         const seenIds = new Set<string>();
-        const fetchPage = async (offset: number): Promise<{ rawCount: number; details: CandidateDetail[] }> => {
-            const page = await this.redisClient.zRangeWithScores(tempFinalKey, offset, offset + pageSize - 1);
+        const readPage = async (offset: number): Promise<Array<{ value: string; score: number }>> => {
+            if (!onlyIds) return this.redisClient.zRangeWithScores(tempFinalKey, offset, offset + pageSize - 1);
+            // One read of exactly the asked ids; a second call finds nothing.
+            if (offset > 0 || onlyIds.length === 0) return [];
+            const scores = await this.redisClient.zmScore(tempFinalKey, [...onlyIds]);
+            return onlyIds
+                .map((value, i) => ({ value, score: scores[i] }))
+                .filter((entry): entry is { value: string; score: number } => entry.score !== null)
+                .sort((a, b) => a.score - b.score || (a.value < b.value ? -1 : 1));
+        };
+        const fetchPage = async (
+            offset: number,
+        ): Promise<{ rawCount: number; skipped: number; details: CandidateDetail[] }> => {
+            const page = await readPage(offset);
             const top = page.filter((entry) => !seenIds.has(String(entry.value)));
             for (const entry of top) seenIds.add(String(entry.value));
-            if (top.length === 0) return { rawCount: page.length, details: [] };
+            const skipped = page.length - top.length;
+            if (top.length === 0) return { rawCount: page.length, skipped, details: [] };
 
             // Fetch per-assignment stored (base) priority and tags in a single pipeline (fewer round trips)
             const batched = this.redisClient.multi();
@@ -3637,7 +3744,7 @@ export default class AssignmentMatcher implements WorkflowHost {
             }
             // Prefer higher base priority first to satisfy tests and practical expectations
             details.sort((a, b) => b.basePriority - a.basePriority);
-            return { rawCount: page.length, details };
+            return { rawCount: page.length, skipped, details };
         };
 
         const selected: SelectedCandidate[] = [];
@@ -3661,7 +3768,7 @@ export default class AssignmentMatcher implements WorkflowHost {
             const wanted = capToBacklog ? Math.max(0, effectiveCap - userAssignments.length) : pageSize;
 
             for (let offset = 0; offset < maxScan; ) {
-                const { rawCount, details } = await fetchPage(offset);
+                const { rawCount, skipped, details } = await fetchPage(offset);
                 if (rawCount === 0) break;
                 const eligibleBefore = eligible.length;
                 for (const d of details) {
@@ -3758,7 +3865,7 @@ export default class AssignmentMatcher implements WorkflowHost {
                         }),
                     });
                 }
-                const rejectedInPage = details.length - (eligible.length - eligibleBefore);
+                const rejectedInPage = skipped + details.length - (eligible.length - eligibleBefore);
                 if (rejectedInPage === 0 || rawCount < pageSize || eligible.length >= wanted) break;
                 offset += rawCount;
             }
@@ -3815,7 +3922,7 @@ export default class AssignmentMatcher implements WorkflowHost {
         } else {
             for (let offset = 0; offset < maxScan; ) {
                 if (capToBacklog && userAssignments.length >= effectiveCap) break;
-                const { rawCount, details } = await fetchPage(offset);
+                const { rawCount, skipped, details } = await fetchPage(offset);
                 if (rawCount === 0) break;
                 const selectedBefore = selected.length;
                 let evaluated = 0;
@@ -3885,7 +3992,7 @@ export default class AssignmentMatcher implements WorkflowHost {
                     }
                 }
                 if (capToBacklog && userAssignments.length >= effectiveCap) break;
-                const rejectedInPage = evaluated - (selected.length - selectedBefore);
+                const rejectedInPage = skipped + evaluated - (selected.length - selectedBefore);
                 if (rejectedInPage === 0 || rawCount < pageSize) break;
                 if (!capToBacklog && selected.length >= pageSize) break;
                 offset += rawCount;
@@ -3911,7 +4018,24 @@ export default class AssignmentMatcher implements WorkflowHost {
      * already claimed by a concurrent caller since the snapshot read is
      * dropped instead of being double-assigned.
      */
-    private async claimSelected(user: User, selected: SelectedCandidate[]): Promise<Set<string>> {
+    private async claimSelected(
+        user: User,
+        selected: SelectedCandidate[],
+        options?: {
+            /**
+             * Most the user's backlog set may hold, checked atomically inside
+             * the claim. Omitted, the claim does not check it (operator force).
+             */
+            backlogLimit?: number;
+            /** Filled with ids left queued because the backlog was full. */
+            overLimit?: Set<string>;
+            /**
+             * Ids the limit does not apply to: workflow handoffs are direct,
+             * deterministic grants and must never stall or go to someone else.
+             */
+            limitExempt?: ReadonlySet<string>;
+        },
+    ): Promise<Set<string>> {
         const claimedIds = new Set<string>();
         if (selected.length === 0) return claimedIds;
 
@@ -3970,7 +4094,12 @@ export default class AssignmentMatcher implements WorkflowHost {
                 decisionFor.set(write.assignmentId, write);
             }
         }
-        const claimArgs: string[] = [user.id, String(this.learning?.decisionTtlMs ?? 0)];
+        const backlogLimit = options?.backlogLimit;
+        const claimArgs: string[] = [
+            user.id,
+            String(this.learning?.decisionTtlMs ?? 0),
+            backlogLimit !== undefined && Number.isFinite(backlogLimit) ? String(Math.max(0, backlogLimit)) : '',
+        ];
         const claimIndex: number[] = [];
         for (let i = 0; i < selected.length; i++) {
             const json = jsons[i];
@@ -3985,6 +4114,7 @@ export default class AssignmentMatcher implements WorkflowHost {
                 decision?.json ?? '',
                 decision?.pointerKey ?? '',
                 decision?.decisionId ?? '',
+                options?.limitExempt?.has(selected[i].id) ? '1' : '',
             );
         }
         if (claimIndex.length > 0) {
@@ -3995,11 +4125,14 @@ export default class AssignmentMatcher implements WorkflowHost {
                     this.pendingAssignmentsExpiryKey,
                     this.assignmentOwnerKey,
                     this.keys.learningStats(),
+                    this.keys.userAssignments(user.id),
                 ],
                 arguments: claimArgs,
             })) as number[];
             claimIndex.forEach((selectedIndex, k) => {
-                if (Number(won[k]) > 0) claimedIds.add(selected[selectedIndex].id);
+                const result = Number(won[k]);
+                if (result > 0) claimedIds.add(selected[selectedIndex].id);
+                else if (result < 0) options?.overLimit?.add(selected[selectedIndex].id);
             });
         }
 
@@ -4057,12 +4190,19 @@ export default class AssignmentMatcher implements WorkflowHost {
         return claimedIds;
     }
 
-    private async getUserRelatedAssignments(user: User, collector?: TraceCollector, grantBudget?: number) {
+    private async getUserRelatedAssignments(
+        user: User,
+        collector?: TraceCollector,
+        grantBudget?: number,
+        tagGrantBudget?: number,
+    ) {
         const { userAssignments, selected, workflowTargetedCount } = await this.computeCandidatesForUser(
             user,
             true,
             collector,
             grantBudget,
+            undefined,
+            tagGrantBudget,
         );
         const workflowTargeted = userAssignments.slice(0, workflowTargetedCount);
         // Targeted grants go through the SAME queued→pending claim gate as
@@ -4071,11 +4211,17 @@ export default class AssignmentMatcher implements WorkflowHost {
         // re-granted forever. A targeted id the tag path also selected is
         // claimed once, under its targeted entry.
         const targetedIds = new Set(workflowTargeted.map((t) => t.id));
+        // The claim writes backlog membership, so claim in the order the
+        // backlog is listed: priority descending, targeted first on ties.
+        const priorityOf = new Map(userAssignments.map((ua) => [ua.id, ua.priority]));
         const claimList = [
             ...workflowTargeted.map((t) => ({ id: t.id, tags: t.tags ?? '' })),
             ...selected.filter((s) => !targetedIds.has(s.id)),
-        ];
-        const claimedIds = await this.claimSelected(user, claimList);
+        ].sort((a, b) => (priorityOf.get(b.id) ?? 0) - (priorityOf.get(a.id) ?? 0));
+        const claimedIds = await this.claimSelected(user, claimList, {
+            backlogLimit: this.backlogLimitFor(user),
+            limitExempt: targetedIds,
+        });
         const tagScored = userAssignments
             .slice(workflowTargetedCount)
             .filter((ua) => claimedIds.has(ua.id) && !targetedIds.has(ua.id));
@@ -4148,10 +4294,10 @@ export default class AssignmentMatcher implements WorkflowHost {
         // always applies; the 'balanced' / 'spread-work' presets additionally
         // default a team-relative guardrail when no explicit cap is given
         // (fairnessMaxPerWindow: Infinity opts out of that too).
-        const explicitCap = this.fairnessMaxPerWindow;
-        const usesAutoCap =
-            explicitCap === undefined && (this.fairnessMode === 'balanced' || this.fairnessMode === 'spread-work');
-        const windowActive = usesAutoCap || (explicitCap !== undefined && Number.isFinite(explicitCap));
+        const policy = this.windowPolicy();
+        const explicitCap = policy.explicitCap;
+        const usesAutoCap = policy.auto;
+        const windowActive = policy.active;
         const windowStart = Date.now() - this.fairnessWindowMs;
 
         // Phase 1: per-user backlog + window usage, one pipelined batch - the
@@ -4184,37 +4330,42 @@ export default class AssignmentMatcher implements WorkflowHost {
         const perUser = await Promise.all(
             usage.map(async ({ user, backlog, grantsInWindow }) => {
                 const windowRemaining = windowActive ? Math.max(0, windowCap - grantsInWindow) : Infinity;
-
-                if (backlog >= this.backlogLimitFor(user)) {
-                    return {
-                        user,
-                        backlog,
-                        windowRemaining,
-                        candidates: { userAssignments: [], selected: [], workflowTargetedCount: 0 },
-                    };
-                }
-                if (windowRemaining <= 0) {
-                    // No tag-scored grant can land this pass, so skip candidate
-                    // scoring - but workflow-targeted assignments are direct
-                    // handoffs that bypass the window cap and must still flow.
-                    const workflowAssignments = this.enableWorkflows
-                        ? await this.getWorkflowTargetedAssignments(user.id)
-                        : [];
-                    return {
-                        user,
-                        backlog,
-                        windowRemaining,
-                        candidates: {
-                            userAssignments: workflowAssignments,
-                            selected: [],
-                            workflowTargetedCount: workflowAssignments.length,
-                        },
-                    };
-                }
-                // capToBacklog=false: this user's full candidate set is needed for
-                // global arbitration below, not just as many as their own cap allows.
-                const candidates = await this.computeCandidatesForUser(user, false, collector);
-                return { user, backlog, windowRemaining, candidates };
+                const result = await (async () => {
+                    if (backlog >= this.backlogLimitFor(user)) {
+                        return {
+                            user,
+                            backlog,
+                            windowRemaining,
+                            candidates: { userAssignments: [], selected: [], workflowTargetedCount: 0 },
+                        };
+                    }
+                    // Only an explicit cap is a hard limit. Under the preset
+                    // guardrail a capped user still needs candidates: work that
+                    // nobody under the cap can take falls back to them below.
+                    if (windowRemaining <= 0 && !usesAutoCap) {
+                        // No tag-scored grant can land this pass, so skip candidate
+                        // scoring - but workflow-targeted assignments are direct
+                        // handoffs that bypass the window cap and must still flow.
+                        const workflowAssignments = this.enableWorkflows
+                            ? await this.getWorkflowTargetedAssignments(user.id)
+                            : [];
+                        return {
+                            user,
+                            backlog,
+                            windowRemaining,
+                            candidates: {
+                                userAssignments: workflowAssignments,
+                                selected: [],
+                                workflowTargetedCount: workflowAssignments.length,
+                            },
+                        };
+                    }
+                    // capToBacklog=false: this user's full candidate set is needed for
+                    // global arbitration below, not just as many as their own cap allows.
+                    const candidates = await this.computeCandidatesForUser(user, false, collector);
+                    return { user, backlog, windowRemaining, candidates };
+                })();
+                return { ...result, grantsInWindow };
             }),
         );
 
@@ -4226,21 +4377,16 @@ export default class AssignmentMatcher implements WorkflowHost {
             perUser.map(async ({ user, candidates }) => {
                 const workflowOnly = candidates.userAssignments.slice(0, candidates.workflowTargetedCount);
                 if (workflowOnly.length === 0) return;
-                // Membership must be read before the sAdd below
-                const newGrants = collector ? await this.filterNewWorkflowGrants(user, workflowOnly) : [];
                 const claimed = await this.claimSelected(
                     user,
                     workflowOnly.map((a) => ({ id: a.id, tags: (a as { tags?: string }).tags ?? '' })),
                 );
+                const newGrants = collector ? this.newWorkflowGrants(user, workflowOnly, claimed) : [];
                 const held = await this.targetedHeldBy(user, workflowOnly, claimed);
                 // Only work this user really holds is traced as granted.
                 const heldIds = new Set(held.map((h) => h.id));
                 workflowGrants.push(...newGrants.filter((g) => heldIds.has(g.assignmentId)));
-                if (held.length === 0) return;
-                await this.redisClient.sAdd(
-                    this.keys.userAssignments(user.id),
-                    held.map((a) => `assignment:${a.id}`),
-                );
+                await this.readdHeldTargeted(user.id, held, claimed);
             }),
         );
 
@@ -4279,17 +4425,21 @@ export default class AssignmentMatcher implements WorkflowHost {
         // Always built (not only when the window is active) so per-user
         // backlog caps (user.maxBacklogSize) reach arbitration too;
         // windowRemaining is Infinity when the window is inactive.
-        const maxByUser = new Map(
-            perUser.map(({ user, backlog, windowRemaining, candidates }) => [
-                user.id,
-                backlog +
-                    candidates.workflowTargetedCount +
-                    Math.max(
-                        0,
-                        Math.min(this.backlogLimitFor(user) - backlog - candidates.workflowTargetedCount, windowRemaining),
-                    ),
-            ]),
-        );
+        const awardCeilings = (useWindow: boolean) =>
+            new Map(
+                perUser.map(({ user, backlog, windowRemaining, candidates }) => [
+                    user.id,
+                    backlog +
+                        candidates.workflowTargetedCount +
+                        Math.max(
+                            0,
+                            Math.min(
+                                this.backlogLimitFor(user) - backlog - candidates.workflowTargetedCount,
+                                useWindow ? windowRemaining : Infinity,
+                            ),
+                        ),
+                ]),
+            );
 
         // Arbitrate winners in memory (see arbitrateFair for the ordering:
         // best score wins, optionally load-penalized / tie-banded), then claim
@@ -4307,71 +4457,244 @@ export default class AssignmentMatcher implements WorkflowHost {
         // A fairness preset ('balanced' / 'spread-work') derives its load
         // penalty from this pass's candidate scores; explicit expert knobs
         // always win over the preset.
-        const knobs = resolveFairnessKnobs(
-            this.fairnessMode,
-            globalPairs.map((p) => p.priority),
-            { loadPenalty: this.fairnessLoadPenalty, tieBand: this.fairnessTieBand },
+        // Knobs derive from the scores of the pairs a round can actually
+        // award: auto-capped users' pairs cannot win the window-capped round,
+        // so they must not move its load penalty.
+        const knobsFor = (pairs: typeof globalPairs) =>
+            resolveFairnessKnobs(
+                this.fairnessMode,
+                pairs.map((p) => p.priority),
+                { loadPenalty: this.fairnessLoadPenalty, tieBand: this.fairnessTieBand },
+            );
+        const windowCapped = new Set(
+            usesAutoCap ? perUser.filter((u) => u.windowRemaining <= 0).map((u) => u.user.id) : [],
         );
+        const perUserById = new Map(perUser.map((u) => [u.user.id, u]));
+        const windowCeilings = awardCeilings(true);
+        const backlogCeilings = awardCeilings(false);
+        // The presets exist to spread work; there a swap that lets idle
+        // capacity take queued work beats strict best-score-first. Plain
+        // 'best-match' keeps its contract: the best score wins each contest.
+        const swapsEnabled = this.fairnessMode === 'balanced' || this.fairnessMode === 'spread-work';
+
+        if (collector && windowCapped.size > 0) {
+            for (const entry of collector.byAssignment.values()) {
+                for (const evaluation of entry.evaluations) {
+                    if (!windowCapped.has(evaluation.userId)) continue;
+                    const usage = perUserById.get(evaluation.userId);
+                    evaluation.reasons = [
+                        ...(evaluation.reasons ?? []),
+                        {
+                            kind: 'windowCap',
+                            grants: usage?.grantsInWindow ?? 0,
+                            limit: windowCap,
+                            auto: true,
+                        },
+                    ];
+                }
+            }
+        }
 
         const settled = new Set<string>();
-        let remaining = globalPairs;
-        while (remaining.length > 0) {
-            const { winners, deferred } = arbitrateFair(remaining, backlogUsed, settled, {
-                maxUserBacklogSize: this.maxUserBacklogSize,
-                maxByUser,
-                loadPenalty: knobs.loadPenalty,
-                tieBand: knobs.tieBand,
-            });
+        let pool = globalPairs;
+
+        // Decides every award of the pass in memory - nothing is claimed
+        // here - so a later step can still move an earlier step's award:
+        //  1. best-score-first with window ceilings (contested work goes to
+        //     users under the cap);
+        //  2. refill (first plan, preset guardrail, only when step 3 would
+        //     give a capped user work): a user under the cap with room whose
+        //     candidate list was full may be eligible for that work past
+        //     their list, so they are asked about exactly those ids. Without
+        //     this the fallback could hand it to a capped user while they
+        //     sit idle;
+        //  3. preset guardrail only: what nobody under the cap could take
+        //     goes to capped users, within backlog limits (the auto cap
+        //     averages over the whole team, so specialists doing work only
+        //     they can do reach it while everyone else is at zero);
+        //  4. presets only: one-step swaps so work that only a full user can
+        //     do still runs when someone else can take what that user holds.
+        // An explicit fairnessMaxPerWindow is a hard limit throughout.
+        const plan = async (refill: boolean): Promise<typeof globalPairs> => {
+            const blocked = new Set(settled);
+            let awards: typeof globalPairs = [];
+            const run = (pairs: typeof globalPairs, ceilings: Map<string, number>, knobs: ReturnType<typeof knobsFor>) => {
+                const { winners } = arbitrateFair(pairs, backlogUsed, blocked, {
+                    maxUserBacklogSize: this.maxUserBacklogSize,
+                    maxByUser: ceilings,
+                    loadPenalty: knobs.loadPenalty,
+                    tieBand: knobs.tieBand,
+                });
+                for (const w of winners) blocked.add(w.id);
+                awards.push(...winners);
+            };
+            const awardable = (pairs: typeof globalPairs) =>
+                windowCapped.size > 0 ? pairs.filter((p) => !windowCapped.has(p.userId)) : pairs;
+
+            run(pool, windowCeilings, knobsFor(awardable(pool)));
+
+            const needsMore = () => pool.some((p) => !blocked.has(p.id));
+            // Refill only matters when the fallback below is about to give a
+            // capped user work: that is the only award truncation can make
+            // wrong. Anything else left unawarded just waits for a pass.
+            const fallbackPending = () =>
+                windowCapped.size > 0 && pool.some((p) => !blocked.has(p.id) && windowCapped.has(p.userId));
+            if (refill && usesAutoCap && fallbackPending()) {
+                // The work about to fall back, and the tags it carries.
+                const pendingIds = new Set<string>();
+                const pendingTags = new Set<string>();
+                for (const p of pool) {
+                    if (blocked.has(p.id) || !windowCapped.has(p.userId) || pendingIds.has(p.id)) continue;
+                    pendingIds.add(p.id);
+                    for (const tag of p.tags.split(',')) if (tag) pendingTags.add(tag);
+                }
+                const listSize = new Map<string, number>();
+                // Ids each user already evaluated this pass - selected, or
+                // rejected by a filter (traced) - are not asked about again.
+                const listed = new Map<string, Set<string>>();
+                const markListed = (userId: string, id: string) => {
+                    let set = listed.get(userId);
+                    if (!set) listed.set(userId, (set = new Set()));
+                    set.add(id);
+                };
+                for (const p of pool) {
+                    listSize.set(p.userId, (listSize.get(p.userId) ?? 0) + 1);
+                    markListed(p.userId, p.id);
+                }
+                if (collector) {
+                    for (const id of pendingIds) {
+                        for (const evaluation of collector.byAssignment.get(id)?.evaluations ?? []) {
+                            markListed(evaluation.userId, id);
+                        }
+                    }
+                }
+                // Same weighted/unweighted rule as discovery: an empty
+                // routingWeights object means "match on tags".
+                const sharesTag = (user: User) => {
+                    const weighted = Boolean(user.routingWeights && Object.keys(user.routingWeights).length > 0);
+                    const positive = weighted
+                        ? Object.entries(user.routingWeights!)
+                              .filter(([, w]) => typeof w === 'number' && w > 0)
+                              .map(([tag]) => tag)
+                        : [...(user.tags ?? []), ...(this.enableDefaultMatching ? ['default'] : [])];
+                    return positive.some((tag) =>
+                        tag.endsWith('*')
+                            ? [...pendingTags].some((t) => t.startsWith(tag.slice(0, -1)))
+                            : pendingTags.has(tag),
+                    );
+                };
+                // Only users under the cap, with room, whose list was full
+                // (so pending work may sit past it) and who share a tag with
+                // that work. Each is asked about exactly the pending ids: one
+                // score lookup in their candidate set, not another full scan.
+                const askUsers = perUser.filter(
+                    ({ user }) =>
+                        !windowCapped.has(user.id) &&
+                        (listSize.get(user.id) ?? 0) >= this.relevantBatchSize &&
+                        (backlogUsed.get(user.id) ?? 0) < (windowCeilings.get(user.id) ?? 0) &&
+                        sharesTag(user),
+                );
+                const fresh = await Promise.all(
+                    askUsers.map(async ({ user }) => {
+                        const ask = [...pendingIds].filter((id) => !listed.get(user.id)?.has(id));
+                        if (ask.length === 0) return [];
+                        const more = await this.computeCandidatesForUser(user, false, collector, undefined, ask);
+                        const priorityById = new Map(more.userAssignments.map((ua) => [ua.id, ua.priority]));
+                        return more.selected
+                            .filter((sel) => pendingIds.has(sel.id))
+                            .map((sel) => ({
+                                user,
+                                userId: user.id,
+                                id: sel.id,
+                                tags: sel.tags,
+                                priority: priorityById.get(sel.id) ?? 0,
+                                learning: sel.learning,
+                            }));
+                    }),
+                );
+                const added = fresh.flat();
+                if (added.length > 0) {
+                    pool = [...pool, ...added];
+                    run(added, windowCeilings, knobsFor(awardable(added)));
+                }
+            }
+
+            if (usesAutoCap && needsMore()) {
+                const leftover = pool.filter((p) => !blocked.has(p.id));
+                run(leftover, backlogCeilings, knobsFor(leftover));
+            }
+
+            if (swapsEnabled && needsMore()) {
+                const ceilings = usesAutoCap ? backlogCeilings : windowCeilings;
+                awards = swapToFillIdle(
+                    awards,
+                    pool,
+                    backlogUsed,
+                    settled,
+                    (userId) => ceilings.get(userId) ?? this.maxUserBacklogSize,
+                    (userId) => !windowCapped.has(userId),
+                );
+            }
+            return awards;
+        };
+
+        // Claim the plan in one batched claimSelected() per user (all users in
+        // parallel) rather than one round trip per pair - arbitration already
+        // decided every contest within this process. The claim script is the
+        // gate against OTHER processes: it refuses an id another caller took
+        // (lost: the assignment is gone, settle it) and an id that would push
+        // the user past their backlog limit (still queued: the user is
+        // treated as full and the work is planned again for someone else).
+        // Only the first plan refills; later rounds re-plan what is left.
+        for (let round = 0; round <= perUser.length; round++) {
+            const awards = await plan(round === 0);
+            if (awards.length === 0) break;
 
             const tentative = new Map<string, { user: any; pairs: SelectedCandidate[] }>();
-            for (const w of winners) {
+            // Claim in priority order: the claim writes backlog membership,
+            // and small sets list in insertion order.
+            for (const w of [...awards].sort((a, b) => b.priority - a.priority)) {
                 const bucket = tentative.get(w.userId) ?? { user: w.user, pairs: [] };
                 bucket.pairs.push({ id: w.id, tags: w.tags, learning: w.learning });
                 tentative.set(w.userId, bucket);
             }
 
-            if (tentative.size === 0) break;
-
-            let anyLost = false;
+            let replan = false;
             await Promise.all(
                 Array.from(tentative.values()).map(async ({ user, pairs }) => {
-                    const claimedIds = await this.claimSelected(user, pairs);
+                    const overLimit = new Set<string>();
+                    const claimedIds = await this.claimSelected(user, pairs, {
+                        backlogLimit: this.backlogLimitFor(user),
+                        overLimit,
+                    });
                     const won = pairs.filter((p) => claimedIds.has(p.id));
                     if (collector) {
                         for (const p of won) traceWinners.set(p.id, user.id);
                     }
-                    if (won.length < pairs.length) {
-                        anyLost = true;
+                    for (const p of pairs) if (!overLimit.has(p.id)) settled.add(p.id);
+                    if (overLimit.size > 0) {
+                        replan = true;
+                        // Redis says the backlog is full: plan as if it were.
+                        backlogUsed.set(
+                            user.id,
+                            Math.max(backlogUsed.get(user.id) ?? 0, backlogCeilings.get(user.id) ?? 0),
+                        );
+                    } else if (won.length < pairs.length) {
+                        replan = true;
                         backlogUsed.set(user.id, (backlogUsed.get(user.id) ?? 0) - (pairs.length - won.length));
                     }
-                    // Won or lost, the assignment is no longer available to anyone.
-                    for (const p of pairs) settled.add(p.id);
-                    if (won.length > 0) {
-                        const grantMulti = this.redisClient.multi();
-                        grantMulti.sAdd(
-                            this.keys.userAssignments(user.id),
-                            won.map((p) => `assignment:${p.id}`),
+                    // Rolling-window bookkeeping (backlog membership was
+                    // written by the claim itself).
+                    if (windowActive)
+                        await this.recordWindowGrants(
+                            user.id,
+                            won.map((p) => p.id),
                         );
-                        if (windowActive) {
-                            // Rolling-window bookkeeping: trim entries that
-                            // have aged out, record these grants, and let the
-                            // whole set expire if the user goes idle.
-                            const grantsKey = this.keys.userWindowGrants(user.id);
-                            const now = Date.now();
-                            grantMulti.zRemRangeByScore(grantsKey, '-inf', now - this.fairnessWindowMs);
-                            grantMulti.zAdd(
-                                grantsKey,
-                                won.map((p) => ({ score: now, value: `${now}:${p.id}` })),
-                            );
-                            grantMulti.pExpire(grantsKey, this.fairnessWindowMs);
-                        }
-                        await grantMulti.exec();
-                    }
                 }),
             );
 
-            if (!anyLost) break;
-            remaining = deferred.filter((pair) => !settled.has(pair.id));
+            if (!replan) break;
+            pool = pool.filter((pair) => !settled.has(pair.id));
         }
 
         if (collector) {
@@ -4392,20 +4715,31 @@ export default class AssignmentMatcher implements WorkflowHost {
             if (userMatchesCount >= this.backlogLimitFor(user)) return;
 
             const collector = this.tracingActive ? new TraceCollector() : undefined;
-            const { assignments, claimedIds, workflowTargeted } = await this.getUserRelatedAssignments(
+            // A direct per-user pass honors the fairness window like a bulk
+            // pass: an explicit cap limits tag-scored grants, and whatever is
+            // granted counts toward the window. (The preset guardrail only
+            // redirects contested work, and a single-user pass has no
+            // contest, so it does not limit here.)
+            const policy = this.windowPolicy();
+            const tagGrantBudget =
+                policy.explicitCap !== undefined
+                    ? Math.max(0, policy.explicitCap - (await this.windowGrants(user.id)))
+                    : undefined;
+            const { claimedIds, workflowTargeted } = await this.getUserRelatedAssignments(
                 user,
                 collector,
                 this.backlogLimitFor(user) - userMatchesCount,
+                tagGrantBudget,
             );
-            // Membership must be read before the sAdd below
-            const newWorkflowGrants = collector ? await this.filterNewWorkflowGrants(user, workflowTargeted) : [];
-            const relevantAssignmentKeys = assignments
-                .sort((a, b) => b.priority - a.priority)
-                .map((a) => `assignment:${a.id}`);
-
-            if (relevantAssignmentKeys.length > 0) {
-                await this.redisClient.sAdd(this.keys.userAssignments(user.id), relevantAssignmentKeys);
+            if (policy.active) {
+                const targetedIds = new Set(workflowTargeted.map((w) => w.id));
+                await this.recordWindowGrants(
+                    user.id,
+                    [...claimedIds].filter((id) => !targetedIds.has(id)),
+                );
             }
+            const newWorkflowGrants = collector ? this.newWorkflowGrants(user, workflowTargeted, claimedIds) : [];
+            await this.readdHeldTargeted(user.id, workflowTargeted, claimedIds);
             if (collector) {
                 const winners = new Map<string, string>();
                 for (const id of claimedIds) winners.set(id, user.id);
@@ -4445,23 +4779,16 @@ export default class AssignmentMatcher implements WorkflowHost {
                     return;
                 }
 
-                const { assignments, claimedIds, workflowTargeted } = await this.getUserRelatedAssignments(
+                const { claimedIds, workflowTargeted } = await this.getUserRelatedAssignments(
                     user,
                     collector,
                     this.backlogLimitFor(user) - userMatchesCount,
                 );
                 if (collector) {
                     for (const id of claimedIds) winners.set(id, user.id);
-                    // Membership must be read before the sAdd below
-                    workflowGrants.push(...(await this.filterNewWorkflowGrants(user, workflowTargeted)));
+                    workflowGrants.push(...this.newWorkflowGrants(user, workflowTargeted, claimedIds));
                 }
-                const relevantAssignmentKeys = assignments
-                    .sort((a, b) => b.priority - a.priority)
-                    .map((a) => `assignment:${a.id}`);
-
-                if (relevantAssignmentKeys.length > 0) {
-                    await this.redisClient.sAdd(this.keys.userAssignments(user.id), relevantAssignmentKeys);
-                }
+                await this.readdHeldTargeted(user.id, workflowTargeted, claimedIds);
             }),
         );
 
@@ -4583,11 +4910,20 @@ export default class AssignmentMatcher implements WorkflowHost {
             // matching; losing it means a concurrent pass just took the
             // assignment.
             const tagsCsv = (await this.redisClient.hGet(this.keys.assignmentTags(assignmentId), 'tags')) ?? '';
-            const claimed = await this.claimSelected(user, [{ id: assignmentId, tags: tagsCsv }]);
+            // Unforced, the backlog limit is checked again inside the claim:
+            // the read above can be stale by the time a concurrent pass fills it.
+            const overLimit = new Set<string>();
+            const claimed = await this.claimSelected(user, [{ id: assignmentId, tags: tagsCsv }], {
+                backlogLimit: force ? undefined : this.backlogLimitFor(user),
+                overLimit,
+            });
+            if (overLimit.has(assignmentId)) {
+                throw new Error(`User backlog is full (limit ${this.backlogLimitFor(user)}): ${userId}`);
+            }
             if (!claimed.has(assignmentId)) {
                 throw new Error(`Assignment is no longer available: ${assignmentId}`);
             }
-            await this.redisClient.sAdd(this.keys.userAssignments(userId), `assignment:${assignmentId}`);
+            // Backlog membership was written by the claim itself.
         } else {
             // Pending under another user: transfer ownership and restart the
             // expiry clock for the new owner (honouring the assignment's own

@@ -29,7 +29,7 @@ quality 0 (or 1 when `quality` is the only non-acceptance target).
 
 #### Defined in
 
-[src/types/matcher.ts:2107](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2107)
+[src/types/matcher.ts:2215](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2215)
 
 ___
 
@@ -41,7 +41,7 @@ Per-target learning-rate overrides (default: the shared learning rate).
 
 #### Defined in
 
-[src/types/matcher.ts:2111](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2111)
+[src/types/matcher.ts:2219](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2219)
 
 ___
 
@@ -51,7 +51,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:2109](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2109)
+[src/types/matcher.ts:2217](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2217)
 
 ___
 
@@ -61,7 +61,7 @@ ___
 
 #### Defined in
 
-[src/types/matcher.ts:2108](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2108)
+[src/types/matcher.ts:2216](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2216)
 
 ___
 
@@ -76,7 +76,7 @@ not the worker's failure, so it produces no label at all.
 
 #### Defined in
 
-[src/types/matcher.ts:2118](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2118)
+[src/types/matcher.ts:2226](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2226)
 
 ___
 
@@ -88,4 +88,4 @@ Targets to model. Default when enabled: acceptance + successGivenAcceptance.
 
 #### Defined in
 
-[src/types/matcher.ts:2100](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/types/matcher.ts#L2100)
+[src/types/matcher.ts:2208](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/types/matcher.ts#L2208)

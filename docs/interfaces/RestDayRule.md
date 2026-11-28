@@ -31,7 +31,7 @@ Deadline for the substitute rest day Sunday or holiday work creates.
 
 #### Defined in
 
-[src/scheduling/types.ts:583](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L583)
+[src/scheduling/types.ts:587](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L587)
 
 ___
 
@@ -41,7 +41,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/types.ts:586](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L586)
+[src/scheduling/types.ts:590](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L590)
 
 ___
 
@@ -60,7 +60,7 @@ Rolling form, e.g. Poland's one free Sunday per 4 weeks.
 
 #### Defined in
 
-[src/scheduling/types.ts:581](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L581)
+[src/scheduling/types.ts:585](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L585)
 
 ___
 
@@ -72,7 +72,7 @@ e.g. Germany's 15, the Netherlands' 13.
 
 #### Defined in
 
-[src/scheduling/types.ts:579](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L579)
+[src/scheduling/types.ts:583](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L583)
 
 ___
 
@@ -84,4 +84,4 @@ Bar Sunday or holiday work outright.
 
 #### Defined in
 
-[src/scheduling/types.ts:585](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L585)
+[src/scheduling/types.ts:589](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L589)

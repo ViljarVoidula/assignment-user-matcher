@@ -25,7 +25,7 @@ The classic is Night → Early ("quick return").
 
 #### Defined in
 
-[src/scheduling/types.ts:516](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L516)
+[src/scheduling/types.ts:520](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L520)
 
 ___
 
@@ -48,7 +48,7 @@ opposite of what the term asks for.
 
 #### Defined in
 
-[src/scheduling/types.ts:511](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L511)
+[src/scheduling/types.ts:515](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L515)
 
 ___
 
@@ -60,7 +60,7 @@ e.g. Finland 5, Netherlands 7.
 
 #### Defined in
 
-[src/scheduling/types.ts:494](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L494)
+[src/scheduling/types.ts:498](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L498)
 
 ___
 
@@ -72,7 +72,7 @@ e.g. Portugal's 6.
 
 #### Defined in
 
-[src/scheduling/types.ts:492](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L492)
+[src/scheduling/types.ts:496](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L496)
 
 ___
 
@@ -84,4 +84,4 @@ Rest owed once the night run ends: NL 2760 (46h), FI 1440 (24h).
 
 #### Defined in
 
-[src/scheduling/types.ts:496](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L496)
+[src/scheduling/types.ts:500](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L500)

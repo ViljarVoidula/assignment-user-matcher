@@ -244,13 +244,23 @@ const escalation = workflow('oncall', 'On-call escalation')
 // which is the honest "escalated to the top and nobody answered" state.
 ```
 
-When a step escalates, its outstanding assignment is removed so a late responder cannot act on a superseded tier, `context._escalatedFrom` and `context._escalationDepth` are set, and a `step.escalated` transition is emitted (in addition to `step.expired`). Escalating does **not** consume `maxRetries` — a different person getting the work is not another attempt at the same one. `maxEscalationDepth(n)` (default 10) stops a mis-wired cycle from climbing forever.
+When a step escalates, its outstanding assignment is removed so a late responder cannot act on a superseded tier, `context._escalatedFrom` and `context._escalationDepth` are set, and a `step.escalated` transition is emitted (in addition to `step.expired`). Escalating does **not** consume `maxRetries` — a different person getting the work is not another attempt at the same one — and the target step starts with its own full `maxRetries`. `maxEscalationDepth(n)` (default 10) stops a mis-wired cycle from climbing forever.
 
 Registration rejects an escalation target that doesn't exist, a step escalating to itself, escalation without a resolvable timeout, and escalation from inside a parallel group.
 
 Targeting matters: `targetUser({ tag: '…' })` routes the step's assignment through ordinary tag matching (so fairness, backlog caps, and the rolling-window grant cap all apply), while `targetUser('<userId>')` makes it workflow-targeted and therefore exempt from the fairness window cap. For tiered escalation you almost always want the tag form.
 
-A workflow-targeted assignment is claimed queued→pending for its target through the same atomic claim gate as organic matching, whether or not the worker's tags/weights would ever have matched it — so `acceptAssignment`/`completeAssignment` work identically and the workflow advances. A worker who rejects a targeted assignment is not re-granted it (the standard rejection contract); the step then runs its response-deadline/escalation machinery.
+A workflow-targeted assignment is claimed queued→pending for its target through the same atomic claim gate as organic matching, whether or not the worker's tags/weights would ever have matched it — so `acceptAssignment`/`completeAssignment` work identically and the workflow advances. A worker who rejects a targeted assignment is not re-granted it (the standard rejection contract). When the person a step was aimed at by name rejects it, the step treats that as the end of the attempt — it fails, retries or escalates exactly as if they had let a blocking offer lapse. A rejection by one of several eligible people (a tag-routed step) is ordinary matching: the work goes back to the queue for the others.
+
+How long a step waits is the step's own `timeoutMs`, not the matcher's offer clock. When an offer on a step's assignment lapses (`matchExpirationMs` / an escalation policy's response deadline) or the assignment is released from a worker (`releaseUserAssignments`, the idle sweep), the work is requeued for the next person and the run keeps waiting — no `step.expired`, no retry consumed. The step fails or escalates only when nobody can now take the work through it: the work was parked, its SLA rejection budget ran out (by lapse or by explicit rejection), or the one named person the step was aimed at let a blocking offer lapse or rejected it.
+
+A step with no `timeoutMs` therefore waits for as long as its work does, and some exits are not reported to the run at all — an operator removing the step's assignment, the named person being removed or never having existed, every eligible person being barred. `completeWorkflowStep()` accepts the attempt's id (`outcome.assignmentId`, the `assignmentId` delivered with `step.ready`) and refuses a callback that answers an earlier attempt of the same step; without it a late callback is applied to the current attempt. Give human steps a `timeoutMs` (or the workflow a `defaultTimeout()`), and poll `getStalledWorkflowRuns(idleMs, limit?)`, which lists active runs nothing has happened to for that long, oldest first.
+
+A parallel group continues from the step that forked it: give the fork step the `defaultNext()` / `route()` the group should take once it is done, and where the group goes no longer depends on which branch happens to finish last. Two limits: a fork's `route('result.…')` conditions still see the payload of the branch that finished last (use `context.step_<id>.…` for order-independent routing), and a fork that declares no continuation keeps the older behaviour — the finishing branch's own routing decides. **Upgrade note:** a fork's `defaultNext`/`route` used to be ignored; a definition that set one while its branches route elsewhere now follows the fork, including for runs already in flight. `waitForAll`, `failurePolicy` and a branch's `maxRetries` are read from the branch step and fall back to the fork.
+
+A step aimed at one named person (`targetUser('<userId>')`, `'initiator'`, `'previous'`) is found through a per-user index, so matching cost no longer grows with queue depth when workflows are enabled. The index is built automatically the first time an upgraded process matches; **upgrade every replica together**, or call `backfillWorkflowIndexes()` once the last old replica is gone — work queued by an old replica after the index was built is not in it until then. In a rolling deploy, upgrade the processes that run the orchestrator before the ones that run matching sweeps: an old orchestrator does not know the `requeued` marker on lapse events and fails the step on it. Such a step is still ordinary queued work: if someone else wins it through tag matching first, the named person is not given a copy. `acceptAssignment()` returns `false` — and changes nothing — when the caller's backlog entry has no pending record behind it (it used to return `true` having accepted nothing), and throws `Assignment not found for user` when the pending record belongs to somebody else. `'previous'` means whoever the last completed step is recorded against, skipping escalation hops — the worker for an assignment step, the run's initiator for a machine or external step.
+
+`maxRetries` is a per-step budget: retries one step spends do not reduce the next step's. In a parallel group with `waitForAll: false`, the first branch to finish moves the run on and the branches still pending are withdrawn (their assignments removed, their timeouts cleared unless the run has already re-entered that step). With `failurePolicy: 'retry'` a failed branch is retried in place against its own `maxRetries`, without disturbing the other branches; past that budget the run fails. `failurePolicy`, `waitForAll` and a branch's `maxRetries` fall back to the fork step when the branch declares none. Whenever a branch failure ends the run, the failed branch's work and every branch still waiting are withdrawn, and under `'continue'` the failed branch's work is. `cancelWorkflow()` returns `false` and changes nothing for a run that has already completed, failed or been cancelled.
 
 Plain object workflow definitions are also accepted. The library now fills in sensible defaults:
 
@@ -264,6 +274,12 @@ The workflow engine is designed to run with many orchestrator replicas over larg
 
 - **Indexed step timeouts** — step expirations are tracked in a sorted set and claimed atomically, so `processExpiredWorkflowSteps()` is O(due steps) instead of scanning every instance, and an expiry fires on exactly one replica.
 - **In-place conflict retries** — optimistic-lock (`VERSION_MISMATCH`) conflicts are retried immediately with a fresh read instead of waiting for the orphan-reclaim window.
+- **Machine steps that cannot strand a run** — a machine step with no `timeoutMs` (and no workflow default) is given a lease (`workflowMachineLeaseMs`, default 15 minutes, `0` disables). If the process running the handler dies, the timeout sweep fails the step once the lease is up, and `maxRetries` decides whether it runs again — so a machine step is **at-least-once**. **Upgrade note:** the lease is on by default, is not renewed, and does not stop the handler — a handler that legitimately runs past it is failed while still running and, with `maxRetries`, started again alongside the original. Give long-running handlers a real `timeoutMs` or raise the lease. In a parallel group machine branches run one after another, so each branch's lease allows for the branches ahead of it (but not for their retries). Handlers receive an `AbortSignal` (`signal`) that fires when the step's own timeout does, and an `attemptId` naming that one execution — a retry, including the one after a crash, is a new attempt with a new id, so key outside effects that must happen once per run on `instance.id` + `step.id`. A result that could not be saved is no longer recorded as the handler failing: the step stays timed, and when that timeout comes due the run is settled like any timed-out step — retried under `maxRetries`, escalated, or failed. The unsaved result itself is lost.
+- **Interrupted starts are recovered** — a run whose first step was never saved because the process died inside `startWorkflow` is started by the timeout sweep `workflowStartRecoveryMs` after creation (default 30s); a per-run lock keeps replicas from recovering the same run together, and after five failed attempts the run is failed. Keep the grace period longer than your slowest `startWorkflow`, or recovery can race it. Only a crash is recovered. When the first step throws before anything was saved, `startWorkflow()` throws and the run is left `failed` (it used to stay `active` forever) with whatever work the step had already queued removed, so a caller that retries does not end up with two live runs. When something throws after the first step was saved, the run is started: `startWorkflow()` logs the error and returns the run; if that step has a timeout (or a machine lease), the timeout settles it. `run.started` is reported when the run is created, before its first step is saved, and again on each recovery attempt.
+- **Transitions are reported after they are saved** — while an event is being applied (every `step.*` transition, `run.completed`, `run.failed`), `onWorkflowEvent` is called once the run's save has succeeded, with the run as it was when the transition happened (status, step, context keys, history, branches and failures; nested values and the definition snapshot are shared, not copied); an attempt that loses a version race and is applied again does not report twice.
+- **Failed attempts are kept** — `instance.failures` lists attempts that failed or timed out (step, work id, user, time, reason, error; the most recent 200). `history` still holds only what completed.
+- **One replica acts on a lapsed offer** — `processResponseDeadlines()` running on several replicas claims each lapse through the pending record's removal, so the work is requeued and the lapse reported once.
+- **Cheap saves** — the run's version is kept in its own hash field, so a transition no longer decodes the whole run (definition snapshot, history, context) to compare one number. Runs written before the field existed are read the old way once, then carry it. The field is trusted only while a checksum stored beside it still matches the run, so a save by a replica still on the older release (which updates the run but neither field) is detected and the version read from the run itself — mixed versions during a rolling deploy are safe.
 - **Delayed retry queue** — failed events are scheduled for retry with exponential backoff (`workflowRetryBackoffMs`, default 1000ms initial delay) and drained automatically by the orchestrator; retries are claimed atomically across replicas.
 - **Flow rate control** — tune orchestrator throughput per replica: `workflowEventBatchSize` (XREADGROUP COUNT, default 10), `workflowPollBlockMs` (blocking poll wait, default 5000ms), and `workflowMaxEventsPerSecond` to cap event processing (applies to both stream consumption and retry draining; unlimited when unset).
 - **Per-event idempotency markers** — processed-event markers carry their own TTL (`workflowIdempotencyTtlMs`), and replayed step executions generate deterministic assignment IDs so crash-replays never create duplicate assignments.
@@ -404,6 +420,10 @@ Operator override: hand an assignment directly to a user, bypassing tag/weight s
 Reassigning accepted work lands it as **pending**, not accepted: the new user gets a fresh offer they still have to answer, because they have agreed to nothing yet and an accepted record under somebody who never said yes is a completion deadline running against a promise nobody made. The previous owner's accepted index entry, their `sla.completeWithinMs` deadline and the `_acceptedAt` / `_acceptedBy` stamps are all cleared; the wait clock restarts at the hand-over, so queue-age dashboards can still see the work as unaccepted. The previous owner gets a `released` event with `reason: 'reassigned'` — nothing else names them, and anything mirroring their accepted work needs to hear that it moved. An offer window (`schedule.notAfter`) that the first acceptance already answered is not re-armed, and for SLA-bearing work the re-offer is counted as an offer so the acceptance rate cannot read above 100%.
 
 Hard rules still apply unless `force: true`: the user must not be paused, must have backlog headroom, must not be vetoed on the assignment, and must not have previously rejected it. The learning layer is never fed by manual assignments. When tracing is active the override is recorded as a decision trace with mode `'manual'`, so supervisor actions land in the same audit trail as organic matches.
+
+### `returnAcceptedToPending(userId: string, assignmentId: string): Promise<boolean>`
+
+Undo an acceptance: the worker who accepted the task gets it back as a **pending** offer of their own. Nothing is refused or requeued for others, so unlike `rejectAssignment` (which only works on pending work) this works on accepted work, and the worker is not barred from accepting it again. The completion deadline and accept stamps are cleared, and the lifecycle hook sees `released` (`reassigned`) for the worker followed by `pending`. Throws unless `userId` is the worker who accepted it.
 
 ### `updateAssignment(id: string, patch: AssignmentUpdate): Promise<UpdateAssignmentResult | null>`
 
@@ -707,6 +727,19 @@ Live operational snapshot for dashboards:
 - `oldestWaitingMs`: age of the longest-waiting unaccepted assignment, or `null`. The wait clock starts at first enqueue and survives reject/expiry requeues; it stops when a user accepts the assignment or it is removed. Held (scheduled) assignments have no wait clock yet.
 - `perUser`: every user's `backlog` depth, effective `maxBacklogSize` cap, and `paused` state.
 
+### `getLaneStats(options?: LaneStatsOptions): Promise<LaneStatsReport>`
+
+The queue grouped by routing tag, for floors where listing tasks tells nobody anything (hundreds of thousands waiting):
+
+- `lanes`: one entry per tag with queued work, deepest first — `queued` (not yet offered), and `oldestWaitingMs` for the lane's oldest queued assignment. That age is exact (`oldestExact: true`) when the lane's work is among the `oldestSampleSize` oldest waiting assignments (default 2000); otherwise it is an upper bound, flagged rather than presented as exact. `alsoTagged` names the other tags the lane's work carries, most frequent first — a task is a candidate for anyone covering *any* of its tags, so a tag nobody covers is only stuck work when nothing it travels with is covered either.
+- `waits`: the wait-clock distribution over every unaccepted assignment (queued or pending) — `waiting`, `p50Ms`, `p95Ms`, `oldestMs` — read by rank from the wait-clock index, so it is exact rather than sampled.
+
+Cost is one `ZCARD` per known tag plus one tag read per sampled assignment, all pipelined; nothing scales with queue depth. The injected `default` tag is never a lane.
+
+### `getOldestQueuedInLane(tag: string, options?: { limit?: number; scanLimit?: number }): Promise<{ id: string; waitingMs: number }[]>`
+
+The oldest queued assignments carrying `tag`, oldest first — the "waiting longest" list under one lane. It walks the wait-clock index from the oldest end and reads at most `scanLimit` entries (default 5000), so a lane whose work is all younger than that returns fewer.
+
 ### `removeUser(userId: string): Promise<string>`
 
 Removes a user and hands back everything they held: pending offers **and accepted work** go back to the queue (a `released` lifecycle event with `reason: 'removed'`, the acceptance stamps and completion clock cleared, the learning attempt closed as a system fault), and slot bookings are dropped back onto the booking sweep. Earlier versions deleted only the user's own indexes, which left their held tasks stranded under a user who no longer existed.
@@ -745,7 +778,9 @@ You can pass an options object to the `AssignmentMatcher` constructor:
 ```typescript
 type Options = {
     // How many of the highest-priority assignments to consider in one matching batch.
-    // A larger batch might find more matches but could be slower.
+    // A larger batch might find more matches but could be slower. When CIDR, geo or
+    // skillThresholds filters reject entries in a batch, matching reads the next one,
+    // up to relevantBatchSize x 10 candidates per user per pass.
     relevantBatchSize?: number; // Default: 50
 
     // Prefix for all Redis keys used by this library. Useful for namespacing
@@ -754,7 +789,9 @@ type Options = {
 
     // The maximum number of assignments a user can have in their "tentative" backlog.
     // Once a user reaches this limit, they won't be matched with new assignments
-    // until some are completed or removed.
+    // until some are completed or removed. The limit is checked inside the
+    // atomic claim, so concurrent passes (several replicas, or a per-user and
+    // a bulk pass at once) cannot push a user past it.
     maxUserBacklogSize?: number; // Default: 9
 
     // Whether to enable default tag injection/matching behavior.
@@ -810,6 +847,10 @@ type Options = {
     // from each matching pass's candidate scores - nothing to calibrate. Both
     // also include an hourly guardrail by default: nobody receives at more
     // than double the team's average grant rate (see fairnessMaxPerWindow).
+    // Both also prefer keeping people busy over strict best score: when the
+    // best-score choice would leave work queued that only one full user can
+    // do, and someone else with room can take what that user was given, the
+    // two are swapped. 'best-match' never swaps.
     // Switchable at runtime via `setFairness(mode)` / `getFairness()`, or
     // retune every fairness knob below at once with
     // `setFairnessConfig(partial)` / `getFairnessConfig()` - changes apply on
@@ -827,8 +868,22 @@ type Options = {
     // Left undefined, the 'balanced' / 'spread-work' presets default it to a
     // team-relative guardrail - max(maxUserBacklogSize, 2x the team's average
     // grants in the window), recomputed each pass, so it adapts to any
-    // deployment's volume. Set a number to pin the ceiling, or Infinity to
-    // disable the window cap entirely.
+    // deployment's volume. The guardrail only redirects work, it never holds
+    // it back: a user at it still receives, within their backlog limit, any
+    // work that nobody under it could take in that pass - work only they are
+    // eligible for, or work left over because everyone under the cap is at
+    // their backlog limit. So specialists are never left idle beside queued
+    // work only they can do. Before that, a user under the cap whose
+    // candidate list was full looks past it, so work they could take is not
+    // handed to a capped user just because it sorted outside their list.
+    // The window applies to direct per-user passes (matchUsersAssignments(id))
+    // too: an explicit cap limits them, and their grants count. A user at an
+    // explicit cap shows as ineligible in explainMatch()/auditQueue() with
+    // { kind: 'windowCap', grants, limit, auto: false }. Under the guardrail,
+    // pass decision traces mark a user at it who stayed eligible with the
+    // same reason (auto: true).
+    // Set a number to pin a hard ceiling, or Infinity to disable the window
+    // cap entirely.
     fairnessMaxPerWindow?: number; // Default: auto for 'balanced'/'spread-work', else disabled
     fairnessWindowMs?: number; // Default: 3600000 (one hour)
 
@@ -1028,7 +1083,10 @@ Traces are appended to a capped Redis stream (`decisionTraceMaxEntries`,
 default 1000), so the audit record survives restarts and is shared across
 replicas. Query with `getDecisionTraces({ assignmentId?, userId?, limit? })`
 (newest first), wipe with `clearDecisionTraces()`, and toggle at runtime with
-`setDecisionTraces(enabled)` / `isDecisionTracesEnabled()`.
+`setDecisionTraces(enabled)` / `isDecisionTracesEnabled()`. A lookup by
+`assignmentId` reads that assignment's entries through a per-assignment index
+kept in step with the capped stream, rather than scanning the stream; a
+`userId` filter on its own still scans it.
 
 What a trace contains:
 
@@ -1162,8 +1220,8 @@ const audit = await matcher.auditQueue({ minWaitingMs: 60_000 });
 
 - **`blockers`** tallies the hard-rule reasons across ineligible users, using
   the same `MatchTraceReason` kinds as decision traces (`paused`,
-  `backlogFull`, `rejectedPreviously`, `assignmentVeto`, `cidrMismatch`,
-  `skillThreshold`, `geoDistance`, …). Users excluded by plain tag/weight
+  `backlogFull`, `windowCap`, `rejectedPreviously`, `assignmentVeto`,
+  `cidrMismatch`, `skillThreshold`, `geoDistance`, …). Users excluded by plain tag/weight
   mismatch are counted as `noTagMatch`.
 - **`sweepBacklog`** counts deadline-index entries already in the past.
   Values that stay nonzero across calls are the classic "assignments never
@@ -2153,17 +2211,17 @@ const result = solveSchedule({
 });
 ```
 
-Rules cover: daily rest (rolling window, reduction allowances, clock-band containment), weekly rest (two-level floor plus average), rolling working-time averages with absence neutralisation, overtime (ordinary-vs-overtime split, consent, per-day and per-window caps, time-off-in-lieu), duty-type volume quotas, night work (configurable band, per-shift cap, averaging, hazardous absolute cap, volume quotas, prohibited bands), in-shift breaks, consecutive days and nights, forbidden shift successions, minimum start interval, Sunday and holiday rules, minimum engagement, publication and change notice, availability and preferences, date-valid qualifications, group composition, statutory protections, contract limits, and fairness.
+Rules cover: daily rest (rolling window, reduction allowances, clock-band containment), weekly rest (two-level floor plus average), rolling working-time averages with absence neutralisation, overtime (ordinary-vs-overtime split, consent, per-day and per-window caps, time-off-in-lieu), duty-type volume quotas, night work (configurable band, per-shift cap, averaging, hazardous absolute cap, volume quotas, prohibited bands), in-shift breaks, consecutive days and nights, forbidden shift successions, minimum start interval, Sunday and holiday rules, minimum engagement, publication and change notice, availability and preferences, date-valid qualifications (a `qualifications` entry for a tag alone decides whether it is held; an `Employee.tags` entry of the same name is then ignored), group composition, statutory protections, contract limits, and fairness.
 
 **Worker preferences.** `preferred` / `avoid` availability rules are soft wishes, scored at the soft level, so they never outrank cover or a legal limit.
 
 - **Matching.** `shiftTypeTags: ['night']` matches by shift type rather than by clock window.
-- **Priority.** `priority: 'important'` is multiplied by `objectives.preferences.importantWeight`.
+- **Priority.** `priority: 'important'` is multiplied by `objectives.preferences.importantWeight`. Under a budget this shifts weight among one person's own rules; it gives them no more total pull than anyone else.
 - **Budget.** `objectives.preferences.budget` scales each person's wishes to the same total, so someone who states twenty does not out-pull someone who states one. Rules touching no shift in the period cost nothing. Mark imported facts such as calendar busy time `outsideBudget: true`.
-- **Report.** `result.preferences` (omitted when there is nothing to report) and `checkCompliance(...).preferences` (always present) report per person which wishes were met. Each asks whether someone else could have taken *this person's place* on that occurrence — the holder is vacated for the check, so a full shift never reads as cover, and another contract for the same person is never "someone else". For each miss it gives a reason:
-  - `cover`: nobody else could have taken their place;
-  - `blocked`: the person could not legally have taken the shift they wanted, including being blocked by their own other assignments;
-  - `tradeoff`: the solver balanced it against the team.
+- **Report.** `result.preferences` (omitted when there is nothing to report) and `checkCompliance(...).preferences` (always present) report per person which wishes were met. A missed `avoid` asks whether someone else could have taken *this person's place*; a missed `preferred` asks the reverse, whether this person could have taken *a holder's place*. The occupant is vacated for the check, so a full shift never reads as cover, and another contract for the same person is never "someone else". For each miss it gives a reason:
+  - `cover` (avoid): nobody else could have taken their place;
+  - `blocked` (preferred): the person could not legally have taken the shift they wanted, including being blocked by their own other assignments;
+  - `tradeoff` (either): the swap was possible, and the solver balanced it against the team.
 
 ```ts
 const result = solveSchedule({
@@ -2182,7 +2240,7 @@ const result = solveSchedule({
     ],
     objectives: { preferences: { budget: 10, importantWeight: 4 } },
 });
-result.preferences; // [{ employeeId: 'ana', rules: [{ ruleId: 'wedding', outcome: 'met', ... }, ...] }]
+result.preferences; // [{ employeeId: 'ana', rules: [{ ruleId: 'nights', ... }, { ruleId: 'wedding', outcome: 'met', ... }] }]
 ```
 
 `Employee.rules` overrides the global set per person — that is how age classes, individual opt-outs and hazardous-work status are expressed. `Employee.personId` aggregates several contracts onto one natural person, which rest and window rules require: overlap (`no-overlap`) and inter-assignment rest (`min-rest`, `dailyRest`) are judged on the person timeline — spanning sibling contracts and supplied `history` — so two contracts cannot double-book a person or dodge a rest floor at the period boundary. Contract hour/day **maxima** are the opposite: per employee record, like the minimum and the `timeOffInLieu` ledger — one contract's cap is never consumed by a sibling's hours. Rolling volume windows (night-shift quotas, weekly-rest averaging) probe true rolling windows anchored on entry boundaries, never a day grid. Declared `available` windows are credited as a **union**: a shift spanning two contiguous windows is inside the declaration.
@@ -2200,6 +2258,18 @@ Break entitlements are checked against shift design: `unpaidBreakMinutes` (deduc
 **Sites carry their own calendar and clock.** `Site.publicHolidays` replaces `calendar.publicHolidays` for that site's shifts, which is what lets one roster read a border correctly: Midsummer is a public holiday on one side of it and an ordinary Friday on the other, and both are true at once. An empty array means "no holidays here"; omit the field to inherit. `Site.timeZone` is declared for **validation, not arithmetic** — instances resolve once against the period's single `PeriodClock`, so a roster whose sites span zones would place one site's night band, breaks and day boundaries an hour out and still report itself compliant. The engine refuses that input rather than answering it wrongly; solve one roster per zone.
 
 **Seniority** (`Employee.seniority`) orders `rankCandidates` between otherwise indistinguishable candidates, which is what a collective agreement ordering offers by seniority actually says. It never outranks cost, travel or contract debt, and it stays inside the profiling-free boundary — a declared contractual fact of the same class as a qualification, not reliability, acceptance history or anything learned.
+
+**Progress and stopping early.** `onSearch(progress)` is called once when the first complete draft exists (`phase: 'draft'`) and after every search round (`phase: 'improving'`), with counts about the best roster so far — `assigned`, `unfilledSlots`, `evaluatedVariants`, `elapsedMs` — cheap enough to drive a progress bar. (`onProgress` still hands over a full result per improvement, which judges every rule on every pair and costs real search time on a large roster.) `shouldStop()` is asked between rounds; returning `true` ends the search and returns the best roster so far, which is always complete, so a caller can offer "use the draft now". Construction itself is not interrupted.
+
+**Shifts nobody may lawfully work.** `diagnoseInfeasibility` reports `kind: 'noLawfulEmployee'` for an occurrence that people are eligible for but none may lawfully take even on an empty roster — typically a shift that breaks a rule on its own, like a 22:00–06:00 night the clocks go back in (9 real hours against an 8-hour cap). The finding carries `blockers` (rule, how many people it stops, an example verdict), `durationMinutes` and `workingMinutes`, and makes the report infeasible.
+
+**One person, many shifts.** `rankShiftsFor(input, employeeId, shiftInstanceIds, roster)` answers "which of these could *this* person take?" — the question a worker's list of open shifts asks. It is `rankCandidates` turned on its side: one model build, one person scored per shift, and each returned `RepairCandidate` is exactly that person's row in `rankCandidates` for the same shift. Shifts they already hold and ids that name no shift are left out; results keep the order of `shiftInstanceIds`. Use it instead of calling `rankCandidates` per shift and picking one row out of each.
+
+**Shift swaps between workers.** `rankSwapPartners(input, shiftInstanceId, fromEmployeeId, roster, { trades, tradesFrom })` answers "who could take my shift, and what could I take back?". It is `rankCandidates` asked about a shift somebody is *in*: the proposer is taken off it first (asked with them still on it, a shift at its `maxEmployees` reads "no room" for everybody), and ordering, site fields and blockers are `rankCandidates`' own. With `trades: true` each partner carries the shifts of theirs that make a lawful trade — judged with **both** people off the shift they give up, in **both** directions, on one model build. `checkSwap(input, { fromEmployeeId, fromShiftInstanceId, toEmployeeId, toShiftInstanceId }, roster)` judges one proposed give-away (`toShiftInstanceId: null`) or trade the same way and returns `{ fits, blockers }`, each blocker naming the person it applies to. Neither judges rules that span a whole shift or period (tag counts and ratios, aggregates): re-check the resulting roster with `checkCompliance` before applying it.
+
+**Skill cover.** `diagnoseInfeasibility(input).tagCover` lists, per skill the roster asks for, its demand against the people who hold it: `shifts` asking for it, `seats` (people-shifts), `holders` (anyone holding it on a day it is wanted), `shortDates` — days it asks for more holders than are free (holding it that day, not on time off, inside their contract; one person counts once a day, so an early and a late both wanting a key-holder need two) — and `tightDates`, days with no spare. `kind` is `'mix'` for `tagRequirements`/`tagRatios` and `'everyone'` for `requiredTags`. It is informational and never makes the report infeasible on its own. Each `RepairCandidate` from `rankCandidates` and `rankSwapPartners` carries `tagsHeld`: which of the shift's `tagRequirements` that person holds on its date, at the level asked for — declared qualifications only, so the ranking stays profiling-free.
+
+**Shift resilience.** `assessShiftResilience(input, roster, { shiftInstanceIds?, expectedDropouts?, topBackups? })` answers, for every shift in a window, whether it is short and who could legally step in if someone drops out. Absence is decided by the engine's own `time-off` constraint, not a separate rule: a rostered person is reported `absent` and removed before anyone is judged whenever that constraint would flag them — declared `Employee.timeOff`, an `input.absences` span, or an overlapping `externalCommitments` entry, including an overnight shift that spills into next-day time off. `backups` are counted through the same eligibility path as `rankCandidates`, overall and per required skill, and judged with one seat vacated: a backup replaces a dropout, so a shift at its `maxEmployees` or a `tagMaximums` cap still counts who could step in (a shift over its maximum needs no cover and is tiered by shortfall alone). Each skill tier is judged against its own share of the expected dropouts — `expectedDropouts × held / assigned` — so a skill only a few holders carry is not judged against the whole shift's dropout expectation. The tier is `critical` (short, nobody can fill it), `at-risk` (short but fillable, or fewer backups than expected dropouts), `watch` (one dropout beyond expectation would hurt) or `ok`. `expectedDropouts` is an aggregate number the caller supplies, such as headcount × a site's absence rate. The engine never predicts an individual. Raise the need by adding `demandOverrides` to the input, not by passing a separate need.
 
 **Temporary demand.** A shift template is the standing rule; `demandOverrides` are the temporary ones — each bounded to an inclusive `from`/`to` date range (optionally to `daysOfWeek` inside it) and applied to every occurrence whose date falls in it. An override can replace `minEmployees`, `maxEmployees` (`null` removes it), `tagRequirements`, `tagMaximums` or `requiredTags`, add `extraEmployees` on top of whatever is in force, or set `runs` — whether the shift happens on those dates at all. `runs` works in **both** directions: `false` is a closure, and `true` opens the shift on dates the template's own `dates`/`daysOfWeek` excludes, so a weekday-only shift can take one weekend without widening the template and opening every weekend from then on. A date opened this way inherits the template's own shape unless the override states otherwise. Overrides fold in array order, later wins field by field, `extraEmployees` accumulates, and a minimum raised above the standing maximum lifts the maximum with it — "three at the peak" means three. The result is an ordinary `ShiftInstance` (with `demandLabel` naming the last labelled override that touched it), so the solver, `checkCompliance`, `explainCandidate`, `rankCandidates` and `expandShiftInstances` all read one headcount and none of them knows an override exists. The day after `to`, the shift is back to its standing shape without anybody editing it.
 
@@ -2302,6 +2372,97 @@ Infeasibility is never silent: understaffed periods return a best-effort partial
 `'optimal'` means _no known improvement_, not a proof of optimality.
 
 Scale (500 employees × 31 days × 3 shifts/day, full EU rule set — `pnpm benchmark:scheduling`): first feasible ~0.4s, converged within the time budget, compliance re-check ~0.1s, repair ~0.15s.
+
+## Forecasting (`forecasting` module)
+
+How much work is coming, and how many people it takes. Like the scheduler, this module is **pure, Redis-free and deterministic** (same inputs and seed, same numbers) and ships only from its own subpath:
+
+```ts
+import {
+    forecastWorkspace,
+    applyNowcast,
+    staffingNeed,
+    staffingBudgetMs,
+    coverNeed,
+} from 'assignment-user-matcher/forecasting';
+```
+
+It never describes a person. A series is a volume of work (a routing tag, a site, an imported series); a pool member is a declared skill profile with a head count. Nothing here takes per-person rates, speed, reliability or learned routing weights.
+
+### Volume: `forecastWorkspace`
+
+```ts
+const { series, spikes } = forecastWorkspace({
+    timeZone: 'Europe/Tallinn',
+    now: Date.now(),
+    series: [
+        { series: '*', hourly, daily }, // the workspace total — always pass it
+        { series: 'lang:en', hourly: enHourly, daily: enDaily },
+    ],
+    occurrences: [{ label: 'winter-sale', kind: 'sale', from: '2026-12-01', to: '2026-12-03' }],
+});
+```
+
+Every series is forecast hourly for 28 days (from local midnight today) and weekly for 26 weeks. Each hour is `base × trend × season × holiday × Π events × nowcast`, and every factor comes back in `components` so a planner can read why a number is what it is:
+
+- **Level and trend** — a recency-weighted weekly level with a damped trend, fitted on the daily history. In-sample levels are one step ahead, and unexplained outlier days are left out on a refit, so a spike cannot hide in the level before somebody names it. A large step (about ×2 or ×0.5) that has held for a week and still holds over the last two days is read as a **level shift**: the level is re-anchored on it. A moderate step is followed by the smoothing alone and lags it by 2–4 weeks. A week-long burst that ended within the last ~2 days cannot be told apart from a shift yet, and reads as one until more ordinary days arrive.
+- **Shape** — each weekday's share of the week and each hour's share of the day, read on **local** days through `PeriodClock` (so a DST week keeps its 10am peak at 10am, and a UTC day is never mistaken for a local one). Shares are pooled ratios over the last 8 clean weeks, and each weekday's hour shape is shrunk towards the all-weekday shape by its own volume, so a sparse series keeps its quiet hours instead of reading them as zero.
+- **Season** — a week-of-year factor once there are 56 weeks of daily history, shrunk towards 1 by the years of evidence behind it (one year cannot tell a season from a step).
+- **Holidays and events** — past occurrences are divided out of history and teach an effect per `label`: its size, a day-by-day shape and a knock-on wave in the 14 days after. Learned sizes are shrunk towards 1 by the evidence behind them, a knock-on day must clear the series' own day-to-day noise (Poisson plus the day-level scatter of recent ordinary days) in a run of at least two days off the same way to count, and days the baseline expects fewer than 5 tasks on teach nothing. Without history for the label the planner's own percent (`planned`) is used, then what other events of the same `kind` did, then a wide first-time default that marks the forecast low confidence (`first-time-event:<label>`). `closed: true` forecasts zero. `suggestEffect(occurrence, forecast.effects)` answers "what will this do?" before an occurrence is saved.
+- **Nowcast** — the next 72 hours rescaled by how today has gone, fading to nothing over those 72 hours. The ratio is shrunk by 25 tasks on each side, held to 0.5–3 and ignored under 5 expected, so twelve tasks against six at 7am does not double the afternoon. Only **drained** hours count: hours after the latest one present in the feed are not read as zero, and a feed more than 3 hours behind gets no nowcast at all. `applyNowcast(hours, actual, now)` re-applies it to a stored forecast as the day goes on.
+
+**Ranges and accuracy.** The model is refit at six rolling origins (one a week back from `now`) and compared with what happened. An hour's range is the p10/p90 of a negative binomial around the forecast — Poisson counting noise plus a relative model error fitted per lead bucket (24 h, 72 h, 7 d, 28 d) and never narrowing with lead — so the range is never narrower than counting noise. Week rows are the exact sum of their 167, 168 or 169 local hours, with a band from complete backtested weeks. WAPE is reported per lead bucket on local-day totals. The total and the 10 busiest series are backtested; the rest borrow the total's ranges. A forecast is flagged low confidence (`accuracy.lowConfidence`) for fewer than 4 weeks of history, a 72-hour WAPE above 35 %, or a first-time event. A series with no hourly history is listed with the reason `no-hourly-shape` but is not low confidence on that alone: its day and week totals stand, while its hours are an even spread of the day (`hasHourlyShape: false`) — convert its day totals with `coverPersonHours` rather than reading its hours.
+
+**What was this?** Recent days (16 weeks) far outside the forecast that no known occurrence explains come back as `spikes` on the total, each broken down by the series that moved. A span's `from`/`to` are UTC days (the daily history's grain), not local ones. Naming one as an occurrence divides it out and teaches its effect. A level shift shows here too, as its first days.
+
+**The total series matters.** Pass the workspace total as series `'*'` (or name another with `totalSeries`). Spikes are found on it, and the long tail of series outside the busiest ten borrow its ranges; without it every series pays for its own backtests and there is no "What was this?".
+
+`pnpm benchmark:forecast -- [series] [weeks] [seed]` replays a seeded synthetic workspace (by default the worst case the platform stores: the total plus 50 tags, three years of daily and 16 weeks of hourly history) and reports WAPE by lead and the median time per workspace. It exits 1 over 200 ms.
+
+### People: `staffingNeed`
+
+```ts
+const result = staffingNeed(
+    hours.map((h) => ({ startMs: h.at, arrivals: { 'lang:en': h.likely } })),
+    [
+        {
+            tag: 'lang:en',
+            handleMs: { q: measuredHandleQuantiles }, // quantiles, never a mean
+            patienceMs: { q: measuredPatienceQuantiles }, // omit when nobody gives up
+            concurrency: 2,
+            targetWaitMs: 60_000,
+            targetShare: 0.8,
+        },
+    ],
+    [
+        { tags: ['lang:en'], count: 12 },
+        { tags: ['lang:en', 'lang:fi'], count: 4 },
+    ],
+    { shrinkage: 0.3, budgetMs: staffingBudgetMs(peakArrivalsPerHour) },
+);
+// result.intervals[i]: { productive, onShift, serviceByTag, uncovered, exceedsPool, method, capped }
+```
+
+How many people each hour needs so every tag meets its service target (a share picked up within a wait) comes from a **discrete-event simulation of the router itself**, not from Erlang C:
+
+- A person takes and ranks a tag exactly as the router scores it (`calculateMatchScore`: positive routing weights, suffix wildcards, weight 0 a veto, and without weights the share of their tags the task matches). A freed person takes the waiting task with the highest `priority + score`, oldest first; an arriving task goes to the best-scoring person who can fit it, onto someone part-busy before someone idle.
+- Each tag has its own concurrency: a task of a tag with concurrency c takes 1/c of a person.
+- Handle times and patience are drawn from measured quantiles. A task that gives up waiting counts as **not served**, also when it gives up before the target wait — so short patience shows up as lost work, not as a free pass.
+- The pool is the declared skill mix, and a multi-skilled person is one head serving every tag they cover. For each head count the team follows the work: one person on every busy tag first (rarest first), then each next head to the tag furthest from its target, placed on the coverer that gains most across the short tags (a specialist on a tie); before a rare skill goes short, a generalist placed for other work is swapped for a spare specialist. `exceedsPool` says the likely team needs more of some declared profile than the pool has: the extra heads are people to hire or borrow with that profile's skills.
+- Arrivals are Poisson around a Gamma-noised rate (forecast error, `overdispersion`, default k = 20), stratified across the seeds. Each interval opens with the work a floor at that rate already has in hand.
+
+**What `likely` means.** `productive.likely` is the fewest people whose share served in time, pooled over all seeds, meets the target: it **likely meets the target on average, allowing for forecast error**. `low`/`high` are the p10/p90 of each seed's own answer. Without forecast error it agrees with Erlang C on the one case Erlang C models exactly (one tag, concurrency 1, nobody leaves); with patience it is fewer, with concurrency far fewer, with a shared multi-skill pool fewer than the tags staffed apart. For short-target work, a seed whose forecast error puts more never-abandoning work on the floor than the people can handle counts as unserved, so a sustained peak is staffed for its busy days rather than its average one. Erlang A only brackets the search and is never returned as the answer. `onShift = ⌈productive ÷ (1 − shrinkage)⌉`.
+
+**Long targets.** When a tag's target is at least 15 minutes or two mean handle times (email, back office), back-to-back intervals are simulated in sequence: each hour opens with what the previous one left queued or in progress at its planned head count, and work still inside its target at the hour's end is judged in the hour that inherits it. Hours whose work is mostly inherited backlog, and the hours that built it, are read on 80 seeds. Staffing is planned **hour by hour**, so a peak is held at its own floor and the backlog is paid for in the hour after; on a test day that came out about 8 % more person-hours than the best whole-day plan.
+
+**Budget.** The run's wall-clock budget scales with volume: `staffingBudgetMs(peakPerHour)` is 6 s per 300 arrivals an hour at the peak, at least 6 s and at most 20 s. Intervals left when it runs out come back `method: 'skipped'` and the result `incomplete`. `pnpm benchmark:staffing -- [peakPerHour] [days] [seed]` times a nightly run (14 days hourly, chat with concurrency 2 and abandonment, phone, a 30-minute-target email, a three-profile pool) against that budget and exits 1 over it or incomplete.
+
+### Other conversions and people per shift
+
+- `rateNeed(unitsPerHour, unitsPerPersonHour, shrinkage)` — volume that is not a queue (picking, production): units ÷ units per person-hour ÷ (1 − shrinkage).
+- `headcountNeed(value)` — the series already counts people.
+- `coverNeed(need, shifts)` turns hourly need (`{ at, people }`) into people per shift: greedy left to right, adding at each short hour to the covering shift that runs latest. Each shift's `min` is a floor and `max` a ceiling; `max: null` (or omitted) is **no ceiling** — unlike the scheduler, where an unstated maximum is no room. `counts` are capped at each shift's `max`, so every hour whose need exceeds what its overlapping shifts can hold is in `unmet` as `{ at, short, reason, atMax }`: `reason: 'no-shift'` when nothing overlaps the hour, `'at-max'` when every covering shift is full, with `atMax` listing those shift ids. `counts` alone reads as covered on a day that is not — **show `unmet` wherever you show `counts`**.
+- `coverPersonHours(personHours, shifts)` spreads a day's person-hours over its shifts, longest shift first; its `unmet` has the same shape (one entry for the day). Use it for a series without hourly history (`hasHourlyShape: false`), whose hours are an even spread.
 
 ## Important Considerations (Disclaimer)
 

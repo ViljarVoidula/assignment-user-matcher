@@ -24,7 +24,7 @@ Working minutes after which the break is owed.
 
 #### Defined in
 
-[src/scheduling/types.ts:560](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L560)
+[src/scheduling/types.ts:564](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L564)
 
 ___
 
@@ -38,7 +38,7 @@ an interruptible break never satisfies this rule.
 
 #### Defined in
 
-[src/scheduling/types.ts:573](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L573)
+[src/scheduling/types.ts:577](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L577)
 
 ___
 
@@ -48,7 +48,7 @@ ___
 
 #### Defined in
 
-[src/scheduling/types.ts:561](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L561)
+[src/scheduling/types.ts:565](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L565)
 
 ___
 
@@ -62,4 +62,4 @@ Unset, any declared break (paid or unpaid) counts.
 
 #### Defined in
 
-[src/scheduling/types.ts:567](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L567)
+[src/scheduling/types.ts:571](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L571)

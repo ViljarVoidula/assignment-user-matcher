@@ -20,7 +20,7 @@ Indexed view of `ScheduleInput.sites` used by constraints and ranking.
 
 #### Defined in
 
-[src/scheduling/types.ts:262](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L262)
+[src/scheduling/types.ts:266](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L266)
 
 ___
 
@@ -32,7 +32,7 @@ Precomputed travel minutes for every ordered site pair with resolvable data.
 
 #### Defined in
 
-[src/scheduling/types.ts:266](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L266)
+[src/scheduling/types.ts:270](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L270)
 
 ___
 
@@ -44,4 +44,4 @@ Caller-supplied fallback speed for deriving minutes from haversine kilometres.
 
 #### Defined in
 
-[src/scheduling/types.ts:264](https://github.com/ViljarVoidula/assignment-user-matcher/blob/b634360620cd48da2d30183ba514010ac4bd1bba/src/scheduling/types.ts#L264)
+[src/scheduling/types.ts:268](https://github.com/ViljarVoidula/assignment-user-matcher/blob/dd78a08ca2f3c987a68ec412f31783676a53e074/src/scheduling/types.ts#L268)
