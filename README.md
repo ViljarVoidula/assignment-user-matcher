@@ -776,7 +776,9 @@ You can pass an options object to the `AssignmentMatcher` constructor:
 ```typescript
 type Options = {
     // How many of the highest-priority assignments to consider in one matching batch.
-    // A larger batch might find more matches but could be slower.
+    // A larger batch might find more matches but could be slower. When CIDR, geo or
+    // skillThresholds filters reject entries in a batch, matching reads the next one,
+    // up to relevantBatchSize x 10 candidates per user per pass.
     relevantBatchSize?: number; // Default: 50
 
     // Prefix for all Redis keys used by this library. Useful for namespacing

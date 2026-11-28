@@ -3576,51 +3576,69 @@ export default class AssignmentMatcher implements WorkflowHost {
 
         await multi.exec();
 
-        // Pull top-N in ascending score to preserve previous behavior on ties (lex ascending)
-        const top = await this.redisClient.zRangeWithScores(tempFinalKey, 0, this.relevantBatchSize - 1);
-
-        if (top.length === 0) return { userAssignments, selected: [], workflowTargetedCount };
-
-        // Fetch per-assignment stored (base) priority and tags in a single pipeline (fewer round trips)
-        const batched = this.redisClient.multi();
-        for (const entry of top) {
-            const assignmentId = (entry as any).value;
-            batched.hGet(this.keys.assignmentPriority(assignmentId), 'priority');
-            batched.hGet(this.keys.assignmentTags(assignmentId), 'tags');
-            // Also fetch assignment JSON to access allowedCidrs for network matching
-            batched.hGet(this.assignmentsRefKey, assignmentId);
-        }
-        const flat = (await batched.exec()) as unknown as (string | null)[];
-        const details = [] as Array<{
+        // Candidates are read in pages of relevantBatchSize, ascending score to
+        // preserve previous behavior on ties (lex ascending). CIDR, geo and
+        // skillThresholds are checked here in JS, not in Redis, so a page can
+        // come back fully filtered while eligible work sits behind it. A page
+        // with no rejections ends the scan (the common path stays one read);
+        // otherwise the scan moves on until enough candidates are found, the
+        // set runs out, or it has looked at relevantBatchSize × 10 entries.
+        type CandidateDetail = {
             id: string;
             basePriority: number;
             tags: string;
             allowedCidrs?: string[];
             skillThresholds?: Record<string, number>;
             raw?: Assignment;
-        }>;
-        for (let i = 0; i < top.length; i++) {
-            const assignmentId = (top[i] as any).value;
-            const priority = Number(flat[i * 3]) || 0;
-            const tags = String(flat[i * 3 + 1] || '');
-            const assignmentJson = flat[i * 3 + 2];
-            let allowedCidrs: string[] | undefined;
-            let skillThresholds: Record<string, number> | undefined;
-            let raw: Assignment | undefined;
-            if (assignmentJson) {
-                try {
-                    const parsed = JSON.parse(assignmentJson) as Assignment;
-                    allowedCidrs = parsed.allowedCidrs;
-                    skillThresholds = parsed.skillThresholds;
-                    raw = parsed;
-                } catch {
-                    // Ignore JSON parse errors
-                }
+        };
+        const pageSize = this.relevantBatchSize;
+        const maxScan = pageSize * 10;
+        // tempFinalKey is keyed by user, so a concurrent pass for the same
+        // user can rebuild it between page reads and shift the offsets; ids
+        // already seen in this pass are skipped so a shift never selects one
+        // assignment twice.
+        const seenIds = new Set<string>();
+        const fetchPage = async (offset: number): Promise<{ rawCount: number; details: CandidateDetail[] }> => {
+            const page = await this.redisClient.zRangeWithScores(tempFinalKey, offset, offset + pageSize - 1);
+            const top = page.filter((entry) => !seenIds.has(String(entry.value)));
+            for (const entry of top) seenIds.add(String(entry.value));
+            if (top.length === 0) return { rawCount: page.length, details: [] };
+
+            // Fetch per-assignment stored (base) priority and tags in a single pipeline (fewer round trips)
+            const batched = this.redisClient.multi();
+            for (const entry of top) {
+                const assignmentId = (entry as any).value;
+                batched.hGet(this.keys.assignmentPriority(assignmentId), 'priority');
+                batched.hGet(this.keys.assignmentTags(assignmentId), 'tags');
+                // Also fetch assignment JSON to access allowedCidrs for network matching
+                batched.hGet(this.assignmentsRefKey, assignmentId);
             }
-            details.push({ id: assignmentId, basePriority: priority, tags, allowedCidrs, skillThresholds, raw });
-        }
-        // Prefer higher base priority first to satisfy tests and practical expectations
-        details.sort((a, b) => b.basePriority - a.basePriority);
+            const flat = (await batched.exec()) as unknown as (string | null)[];
+            const details: CandidateDetail[] = [];
+            for (let i = 0; i < top.length; i++) {
+                const assignmentId = (top[i] as any).value;
+                const priority = Number(flat[i * 3]) || 0;
+                const tags = String(flat[i * 3 + 1] || '');
+                const assignmentJson = flat[i * 3 + 2];
+                let allowedCidrs: string[] | undefined;
+                let skillThresholds: Record<string, number> | undefined;
+                let raw: Assignment | undefined;
+                if (assignmentJson) {
+                    try {
+                        const parsed = JSON.parse(assignmentJson) as Assignment;
+                        allowedCidrs = parsed.allowedCidrs;
+                        skillThresholds = parsed.skillThresholds;
+                        raw = parsed;
+                    } catch {
+                        // Ignore JSON parse errors
+                    }
+                }
+                details.push({ id: assignmentId, basePriority: priority, tags, allowedCidrs, skillThresholds, raw });
+            }
+            // Prefer higher base priority first to satisfy tests and practical expectations
+            details.sort((a, b) => b.basePriority - a.basePriority);
+            return { rawCount: page.length, details };
+        };
 
         const selected: SelectedCandidate[] = [];
         if (this.enableLearning) {
@@ -3632,107 +3650,117 @@ export default class AssignmentMatcher implements WorkflowHost {
             // richer features cost no extra Redis round trips inside the loop.
             const featureContext = await this.buildLearningFeatureContext(user);
             const eligible: Array<{
-                detail: (typeof details)[0];
+                detail: CandidateDetail;
                 combinedPriority: number;
                 features: LearningFeatures;
                 predicted: number;
                 components?: Partial<Record<LearningRewardTarget, number>>;
                 effectivePriority: number;
             }> = [];
+            // How many eligible candidates make further pages unnecessary.
+            const wanted = capToBacklog ? Math.max(0, effectiveCap - userAssignments.length) : pageSize;
 
-            for (const d of details) {
-                if (!checkCidrMatch(user.ip, d.allowedCidrs)) {
-                    collector?.record(d.id, d.tags, {
-                        userId: user.id,
-                        eligible: false,
-                        score: 0,
-                        effectivePriority: 0,
-                        reasons: [{ kind: 'cidrMismatch', ip: user.ip }],
-                    });
-                    continue;
-                }
+            for (let offset = 0; offset < maxScan; ) {
+                const { rawCount, details } = await fetchPage(offset);
+                if (rawCount === 0) break;
+                const eligibleBefore = eligible.length;
+                for (const d of details) {
+                    if (!checkCidrMatch(user.ip, d.allowedCidrs)) {
+                        collector?.record(d.id, d.tags, {
+                            userId: user.id,
+                            eligible: false,
+                            score: 0,
+                            effectivePriority: 0,
+                            reasons: [{ kind: 'cidrMismatch', ip: user.ip }],
+                        });
+                        continue;
+                    }
 
-                const geoMatch = await this.evaluateGeoMatch(user, d.raw ?? { id: d.id, tags: [] });
-                if (!geoMatch.eligible) {
-                    collector?.record(d.id, d.tags, {
-                        userId: user.id,
-                        eligible: false,
-                        score: 0,
-                        effectivePriority: 0,
-                        reasons: [
-                            {
-                                kind: 'geoDistance',
-                                distanceKm: geoMatch.distanceKm,
-                                maxDistanceKm: geoMatch.effectiveMaxDistanceKm,
-                                withinRange: false,
-                            },
-                        ],
-                    });
-                    continue;
-                }
+                    const geoMatch = await this.evaluateGeoMatch(user, d.raw ?? { id: d.id, tags: [] });
+                    if (!geoMatch.eligible) {
+                        collector?.record(d.id, d.tags, {
+                            userId: user.id,
+                            eligible: false,
+                            score: 0,
+                            effectivePriority: 0,
+                            reasons: [
+                                {
+                                    kind: 'geoDistance',
+                                    distanceKm: geoMatch.distanceKm,
+                                    maxDistanceKm: geoMatch.effectiveMaxDistanceKm,
+                                    withinRange: false,
+                                },
+                            ],
+                        });
+                        continue;
+                    }
 
-                const [score, combinedPriority] = await this.matchScore(
-                    user,
-                    d.tags,
-                    d.basePriority,
-                    d.id,
-                    d.skillThresholds,
-                );
-                if (!score || !combinedPriority) {
-                    collector?.record(d.id, d.tags, {
-                        userId: user.id,
-                        eligible: false,
-                        score: 0,
-                        effectivePriority: Number(d.basePriority) || 0,
-                        reasons: this.traceScoreReasons(user, d, score, geoMatch, 0),
-                    });
-                    continue;
-                }
-                const traceGeoBoost = this.calculateGeoBoost(geoMatch);
-                const geoAdjustedPriority = combinedPriority + traceGeoBoost;
+                    const [score, combinedPriority] = await this.matchScore(
+                        user,
+                        d.tags,
+                        d.basePriority,
+                        d.id,
+                        d.skillThresholds,
+                    );
+                    if (!score || !combinedPriority) {
+                        collector?.record(d.id, d.tags, {
+                            userId: user.id,
+                            eligible: false,
+                            score: 0,
+                            effectivePriority: Number(d.basePriority) || 0,
+                            reasons: this.traceScoreReasons(user, d, score, geoMatch, 0),
+                        });
+                        continue;
+                    }
+                    const traceGeoBoost = this.calculateGeoBoost(geoMatch);
+                    const geoAdjustedPriority = combinedPriority + traceGeoBoost;
 
-                const context: LearningAssignmentContext = {
-                    ...(d.raw ?? {}),
-                    id: d.id,
-                    tags: d.tags ? d.tags.split(',').filter(Boolean) : [],
-                };
-                const features = this.learningFeatureExtractor(user, context, featureContext);
-                const prediction = this.learning.predictWith(snapshot, features);
-                const predicted = prediction.utility;
-                // Shadow mode observes without influencing ranking. Under the
-                // legacy 'jitter' policy exploration is random score noise;
-                // under 'epsilon-greedy' the score stays clean and the
-                // selection step does the exploring, so the probability it
-                // chose with is recoverable.
-                const exploration =
-                    this.learning.explorationPolicy === 'jitter' &&
-                    !this.learning.shadowMode &&
-                    this.learning.shouldExplore()
-                        ? this.learningRng() * this.learning.boostFactor
-                        : 0;
-                const boost = this.clampLearningBoost(this.learning.boostFactor * predicted);
-                const effectivePriority = this.learning.shadowMode
-                    ? geoAdjustedPriority
-                    : geoAdjustedPriority + boost + exploration;
-                eligible.push({
-                    detail: d,
-                    combinedPriority,
-                    features,
-                    predicted,
-                    components: prediction.components,
-                    effectivePriority,
-                });
-                collector?.record(d.id, d.tags, {
-                    userId: user.id,
-                    eligible: true,
-                    score,
-                    effectivePriority,
-                    reasons: this.traceScoreReasons(user, d, score, geoMatch, traceGeoBoost, {
+                    const context: LearningAssignmentContext = {
+                        ...(d.raw ?? {}),
+                        id: d.id,
+                        tags: d.tags ? d.tags.split(',').filter(Boolean) : [],
+                    };
+                    const features = this.learningFeatureExtractor(user, context, featureContext);
+                    const prediction = this.learning.predictWith(snapshot, features);
+                    const predicted = prediction.utility;
+                    // Shadow mode observes without influencing ranking. Under the
+                    // legacy 'jitter' policy exploration is random score noise;
+                    // under 'epsilon-greedy' the score stays clean and the
+                    // selection step does the exploring, so the probability it
+                    // chose with is recoverable.
+                    const exploration =
+                        this.learning.explorationPolicy === 'jitter' &&
+                        !this.learning.shadowMode &&
+                        this.learning.shouldExplore()
+                            ? this.learningRng() * this.learning.boostFactor
+                            : 0;
+                    const boost = this.clampLearningBoost(this.learning.boostFactor * predicted);
+                    const effectivePriority = this.learning.shadowMode
+                        ? geoAdjustedPriority
+                        : geoAdjustedPriority + boost + exploration;
+                    eligible.push({
+                        detail: d,
+                        combinedPriority,
+                        features,
                         predicted,
-                        boost: effectivePriority - geoAdjustedPriority,
-                        shadowMode: this.learning.shadowMode,
-                    }),
-                });
+                        components: prediction.components,
+                        effectivePriority,
+                    });
+                    collector?.record(d.id, d.tags, {
+                        userId: user.id,
+                        eligible: true,
+                        score,
+                        effectivePriority,
+                        reasons: this.traceScoreReasons(user, d, score, geoMatch, traceGeoBoost, {
+                            predicted,
+                            boost: effectivePriority - geoAdjustedPriority,
+                            shadowMode: this.learning.shadowMode,
+                        }),
+                    });
+                }
+                const rejectedInPage = details.length - (eligible.length - eligibleBefore);
+                if (rejectedInPage === 0 || rawCount < pageSize || eligible.length >= wanted) break;
+                offset += rawCount;
             }
 
             eligible.sort((a, b) => b.effectivePriority - a.effectivePriority);
@@ -3741,7 +3769,11 @@ export default class AssignmentMatcher implements WorkflowHost {
             // probability each candidate was actually chosen with travels
             // with the decision, and that propensity is what makes the logs
             // usable for off-policy evaluation.
-            const budget = capToBacklog ? Math.max(0, effectiveCap - userAssignments.length) : eligible.length;
+            // Uncapped (fair) passes hand arbitration at most one page worth of
+            // candidates, as a single read did; paging only fills that page.
+            const budget = capToBacklog
+                ? Math.max(0, effectiveCap - userAssignments.length)
+                : Math.min(eligible.length, pageSize);
             const choices =
                 this.learning.explorationPolicy === 'epsilon-greedy' && !this.learning.shadowMode
                     ? epsilonGreedySelect(eligible, (c) => c.effectivePriority, budget, {
@@ -3781,68 +3813,82 @@ export default class AssignmentMatcher implements WorkflowHost {
                 });
             }
         } else {
-            for (const d of details) {
+            for (let offset = 0; offset < maxScan; ) {
                 if (capToBacklog && userAssignments.length >= effectiveCap) break;
+                const { rawCount, details } = await fetchPage(offset);
+                if (rawCount === 0) break;
+                const selectedBefore = selected.length;
+                let evaluated = 0;
+                for (const d of details) {
+                    if (capToBacklog && userAssignments.length >= effectiveCap) break;
+                    if (!capToBacklog && selected.length >= pageSize) break;
+                    evaluated++;
 
-                // Check CIDR restrictions: if assignment has allowedCidrs, user must have matching IP
-                if (!checkCidrMatch(user.ip, d.allowedCidrs)) {
-                    collector?.record(d.id, d.tags, {
-                        userId: user.id,
-                        eligible: false,
-                        score: 0,
-                        effectivePriority: 0,
-                        reasons: [{ kind: 'cidrMismatch', ip: user.ip }],
-                    });
-                    continue; // Skip this assignment - user IP doesn't match allowed CIDRs
-                }
+                    // Check CIDR restrictions: if assignment has allowedCidrs, user must have matching IP
+                    if (!checkCidrMatch(user.ip, d.allowedCidrs)) {
+                        collector?.record(d.id, d.tags, {
+                            userId: user.id,
+                            eligible: false,
+                            score: 0,
+                            effectivePriority: 0,
+                            reasons: [{ kind: 'cidrMismatch', ip: user.ip }],
+                        });
+                        continue; // Skip this assignment - user IP doesn't match allowed CIDRs
+                    }
 
-                const geoMatch = await this.evaluateGeoMatch(user, d.raw ?? { id: d.id, tags: [] });
-                if (!geoMatch.eligible) {
-                    collector?.record(d.id, d.tags, {
-                        userId: user.id,
-                        eligible: false,
-                        score: 0,
-                        effectivePriority: 0,
-                        reasons: [
-                            {
-                                kind: 'geoDistance',
-                                distanceKm: geoMatch.distanceKm,
-                                maxDistanceKm: geoMatch.effectiveMaxDistanceKm,
-                                withinRange: false,
-                            },
-                        ],
-                    });
-                    continue;
-                }
+                    const geoMatch = await this.evaluateGeoMatch(user, d.raw ?? { id: d.id, tags: [] });
+                    if (!geoMatch.eligible) {
+                        collector?.record(d.id, d.tags, {
+                            userId: user.id,
+                            eligible: false,
+                            score: 0,
+                            effectivePriority: 0,
+                            reasons: [
+                                {
+                                    kind: 'geoDistance',
+                                    distanceKm: geoMatch.distanceKm,
+                                    maxDistanceKm: geoMatch.effectiveMaxDistanceKm,
+                                    withinRange: false,
+                                },
+                            ],
+                        });
+                        continue;
+                    }
 
-                // Use custom matchScore (supports weights and thresholds) for a final check and tie-break
-                const [score, combinedPriority] = await this.matchScore(
-                    user,
-                    d.tags,
-                    d.basePriority,
-                    d.id,
-                    d.skillThresholds,
-                );
-                if (score && combinedPriority) {
-                    const geoBoost = this.calculateGeoBoost(geoMatch);
-                    userAssignments.push({ id: d.id, priority: combinedPriority + geoBoost });
-                    selected.push({ id: d.id, tags: d.tags });
-                    collector?.record(d.id, d.tags, {
-                        userId: user.id,
-                        eligible: true,
-                        score,
-                        effectivePriority: combinedPriority + geoBoost,
-                        reasons: this.traceScoreReasons(user, d, score, geoMatch, geoBoost),
-                    });
-                } else {
-                    collector?.record(d.id, d.tags, {
-                        userId: user.id,
-                        eligible: false,
-                        score: 0,
-                        effectivePriority: Number(d.basePriority) || 0,
-                        reasons: this.traceScoreReasons(user, d, score, geoMatch, 0),
-                    });
+                    // Use custom matchScore (supports weights and thresholds) for a final check and tie-break
+                    const [score, combinedPriority] = await this.matchScore(
+                        user,
+                        d.tags,
+                        d.basePriority,
+                        d.id,
+                        d.skillThresholds,
+                    );
+                    if (score && combinedPriority) {
+                        const geoBoost = this.calculateGeoBoost(geoMatch);
+                        userAssignments.push({ id: d.id, priority: combinedPriority + geoBoost });
+                        selected.push({ id: d.id, tags: d.tags });
+                        collector?.record(d.id, d.tags, {
+                            userId: user.id,
+                            eligible: true,
+                            score,
+                            effectivePriority: combinedPriority + geoBoost,
+                            reasons: this.traceScoreReasons(user, d, score, geoMatch, geoBoost),
+                        });
+                    } else {
+                        collector?.record(d.id, d.tags, {
+                            userId: user.id,
+                            eligible: false,
+                            score: 0,
+                            effectivePriority: Number(d.basePriority) || 0,
+                            reasons: this.traceScoreReasons(user, d, score, geoMatch, 0),
+                        });
+                    }
                 }
+                if (capToBacklog && userAssignments.length >= effectiveCap) break;
+                const rejectedInPage = evaluated - (selected.length - selectedBefore);
+                if (rejectedInPage === 0 || rawCount < pageSize) break;
+                if (!capToBacklog && selected.length >= pageSize) break;
+                offset += rawCount;
             }
         }
 
