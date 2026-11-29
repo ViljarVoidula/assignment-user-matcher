@@ -4514,6 +4514,9 @@ export default class AssignmentMatcher implements WorkflowHost {
         //     they can do reach it while everyone else is at zero);
         //  4. presets only: one-step swaps so work that only a full user can
         //     do still runs when someone else can take what that user holds.
+        //     Under the guardrail they are tried within window ceilings
+        //     before step 3 and again after it. "Capped" in steps 2-4 means
+        //     at the window ceiling given the load planned so far.
         // An explicit fairnessMaxPerWindow is a hard limit throughout.
         const plan = async (refill: boolean): Promise<typeof globalPairs> => {
             const blocked = new Set(settled);
@@ -4534,17 +4537,23 @@ export default class AssignmentMatcher implements WorkflowHost {
             run(pool, windowCeilings, knobsFor(awardable(pool)));
 
             const needsMore = () => pool.some((p) => !blocked.has(p.id));
+            // Who is at the window cap is decided by the load planned so far,
+            // not only by the state before the pass: the window round can fill
+            // a user's last slot under the cap, and from then on they are
+            // capped like anyone who started there.
+            const underWindow = (userId: string) => (backlogUsed.get(userId) ?? 0) < (windowCeilings.get(userId) ?? 0);
+            const canFallback = (userId: string) =>
+                !underWindow(userId) && (backlogUsed.get(userId) ?? 0) < (backlogCeilings.get(userId) ?? 0);
             // Refill only matters when the fallback below is about to give a
             // capped user work: that is the only award truncation can make
             // wrong. Anything else left unawarded just waits for a pass.
-            const fallbackPending = () =>
-                windowCapped.size > 0 && pool.some((p) => !blocked.has(p.id) && windowCapped.has(p.userId));
+            const fallbackPending = () => pool.some((p) => !blocked.has(p.id) && canFallback(p.userId));
             if (refill && usesAutoCap && fallbackPending()) {
                 // The work about to fall back, and the tags it carries.
                 const pendingIds = new Set<string>();
                 const pendingTags = new Set<string>();
                 for (const p of pool) {
-                    if (blocked.has(p.id) || !windowCapped.has(p.userId) || pendingIds.has(p.id)) continue;
+                    if (blocked.has(p.id) || !canFallback(p.userId) || pendingIds.has(p.id)) continue;
                     pendingIds.add(p.id);
                     for (const tag of p.tags.split(',')) if (tag) pendingTags.add(tag);
                 }
@@ -4619,22 +4628,29 @@ export default class AssignmentMatcher implements WorkflowHost {
                 }
             }
 
-            if (usesAutoCap && needsMore()) {
-                const leftover = pool.filter((p) => !blocked.has(p.id));
-                run(leftover, backlogCeilings, knobsFor(leftover));
-            }
-
-            if (swapsEnabled && needsMore()) {
-                const ceilings = usesAutoCap ? backlogCeilings : windowCeilings;
+            const swap = (ceilings: Map<string, number>) => {
                 awards = swapToFillIdle(
                     awards,
                     pool,
                     backlogUsed,
                     settled,
                     (userId) => ceilings.get(userId) ?? this.maxUserBacklogSize,
-                    (userId) => !windowCapped.has(userId),
+                    underWindow,
                 );
+                for (const a of awards) blocked.add(a.id);
+            };
+
+            // A swap that keeps everyone under the cap beats pushing a
+            // capped user past it, so under the guardrail swaps are tried
+            // within window ceilings before the fallback.
+            if (swapsEnabled && usesAutoCap && needsMore()) swap(windowCeilings);
+
+            if (usesAutoCap && needsMore()) {
+                const leftover = pool.filter((p) => !blocked.has(p.id));
+                run(leftover, backlogCeilings, knobsFor(leftover));
             }
+
+            if (swapsEnabled && needsMore()) swap(usesAutoCap ? backlogCeilings : windowCeilings);
             return awards;
         };
 

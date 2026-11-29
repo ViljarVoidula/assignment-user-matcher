@@ -62,6 +62,59 @@ describe('Fair matching: window guardrail, refill, swaps and backlog gate', func
         expect(await matcher.getCurrentAssignmentsForUser('spec')).to.deep.equal([]);
     });
 
+    // The window round can fill a user's last slot under the cap. Refill and
+    // swaps must treat them as capped from then on, not only users who were
+    // at the cap before the pass started.
+    it('a user who reaches the cap during the pass is not handed more while a peer under it can take the work', async function () {
+        const matcher = make({ maxUserBacklogSize: 3, relevantBatchSize: 5 });
+        await matcher.waitUntilReady();
+        await matcher.addUser({ id: 'kadri', tags: ['id_card'], routingWeights: { id_card: 200 } });
+        await matcher.addUser({
+            id: 'anna',
+            tags: ['id_card', 'passport'],
+            routingWeights: { id_card: 100, passport: 200 },
+        });
+        await matcher.addUser({ id: 'mart', tags: ['passport'], routingWeights: { passport: 900 } });
+        await matcher.addUser({ id: 'liis', tags: ['passport'], routingWeights: { passport: 900 } });
+        for (let i = 1; i <= 8; i++)
+            await matcher.addUser({ id: `clerk-${i}`, tags: ['other'], routingWeights: { other: 10 } });
+        // kadri starts at 2 of an auto cap of 3: one slot left, not capped yet.
+        await seedWindow('kadri', 2);
+        // Five urgent passports fill anna's 5-entry list; mart and liis outbid her.
+        for (let i = 1; i <= 5; i++)
+            await matcher.addAssignment({ id: `passport-${i}`, tags: ['passport'], priority: 500 });
+        await matcher.addAssignment({ id: 'id-1', tags: ['id_card'], priority: 100 });
+        await matcher.addAssignment({ id: 'id-2', tags: ['id_card'], priority: 100 });
+
+        await matcher.matchUsersAssignments();
+
+        expect(await matcher.getCurrentAssignmentsForUser('kadri')).to.deep.equal(['id-1']);
+        expect(await matcher.getCurrentAssignmentsForUser('anna')).to.deep.equal(['id-2']);
+    });
+
+    it('a swap does not prefer a replacement who reached the cap during the pass', async function () {
+        const matcher = make({ maxUserBacklogSize: 3 });
+        await matcher.waitUntilReady();
+        await matcher.addUser({ id: 'flex', tags: ['routine', 'special'], routingWeights: { routine: 200, special: 100 } });
+        // capped-now starts one slot under an auto cap of 3 and fills it with
+        // 'own-1' in the window round; free has room under the cap throughout.
+        await matcher.addUser({ id: 'capped-now', tags: ['routine', 'own'], routingWeights: { routine: 150, own: 1000 } });
+        await matcher.addUser({ id: 'free', tags: ['routine'], routingWeights: { routine: 50 } });
+        for (let i = 1; i <= 6; i++)
+            await matcher.addUser({ id: `idle-${i}`, tags: ['none'], routingWeights: { none: 1 } });
+        await seedWindow('capped-now', 2);
+        await seedWindow('flex', 2);
+        await matcher.addAssignment({ id: 'own-1', tags: ['own'], priority: 10 });
+        await matcher.addAssignment({ id: 'special-1', tags: ['special'], priority: 10 });
+        await matcher.addAssignment({ id: 'routine-1', tags: ['routine'], priority: 10 });
+
+        await matcher.matchUsersAssignments();
+
+        expect(await matcher.getCurrentAssignmentsForUser('flex')).to.deep.equal(['special-1']);
+        expect(await matcher.getCurrentAssignmentsForUser('free')).to.deep.equal(['routine-1']);
+        expect(await matcher.getCurrentAssignmentsForUser('capped-now')).to.deep.equal(['own-1']);
+    });
+
     it("presets swap so work only a full user can do still runs ('balanced')", async function () {
         const matcher = make({ maxUserBacklogSize: 1 });
         await matcher.waitUntilReady();
