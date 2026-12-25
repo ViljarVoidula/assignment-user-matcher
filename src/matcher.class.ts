@@ -314,6 +314,9 @@ const DEFAULT_SLOT_BOOKING_RETRY_MS = 15 * 60 * 1000;
 // instead of one deletion storm.
 const RETENTION_PURGE_BATCH = 5000;
 
+/** Backlog set members are `assignment:<id>`; the id itself may contain colons. */
+const BACKLOG_MEMBER_PREFIX = 'assignment:';
+
 /**
  * A candidate chosen for a claim attempt.
  *
@@ -2345,7 +2348,7 @@ export default class AssignmentMatcher implements WorkflowHost {
             this.redisClient.zRange(this.keys.userBookings(userId), 0, -1),
         ]);
         return {
-            pending: pendingMembers.map((member) => member.split(':')[1]).sort(),
+            pending: pendingMembers.map((member) => member.slice(BACKLOG_MEMBER_PREFIX.length)).sort(),
             accepted,
             booked,
         };
@@ -2368,7 +2371,7 @@ export default class AssignmentMatcher implements WorkflowHost {
 
         const held: Array<{ id: string; from: 'pending' | 'accepted' }> = [
             ...pendingMembers.map((member) => ({
-                id: member.split(':')[1],
+                id: member.slice(BACKLOG_MEMBER_PREFIX.length),
                 from: 'pending' as const,
             })),
             ...acceptedIds.map((id) => ({ id, from: 'accepted' as const })),
@@ -4877,7 +4880,7 @@ export default class AssignmentMatcher implements WorkflowHost {
 
         const userAssignments = await this.redisClient.sMembers(this.keys.userAssignments(userId));
 
-        return userAssignments.map((el: string) => el.split(':')[1]);
+        return userAssignments.map((el: string) => el.slice(BACKLOG_MEMBER_PREFIX.length));
     }
 
     /**
@@ -7578,7 +7581,7 @@ export default class AssignmentMatcher implements WorkflowHost {
         const released: string[] = [];
 
         for (const member of members) {
-            const id = member.split(':')[1];
+            const id = member.slice(BACKLOG_MEMBER_PREFIX.length);
             const json = await this.redisClient.hGet(this.pendingAssignmentsKey, id);
 
             const multi = this.redisClient.multi();
