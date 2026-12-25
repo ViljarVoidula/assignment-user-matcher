@@ -143,7 +143,7 @@ export function createKeyBuilders(config: RedisKeyConfig) {
 
         // Temp keys (for computations)
         tempUserCandidates: (userId: string) => `${prefix}tmp:user:${userId}:candidates`,
-        tempUserExclude: (userId: string) => `${prefix}tmp:user:${userId}:exclude`,
+        tempUserScratch: (userId: string) => `${prefix}tmp:user:${userId}:scratch`,
         tempUserFinal: (userId: string) => `${prefix}tmp:user:${userId}:final`,
 
         // Workflow keys

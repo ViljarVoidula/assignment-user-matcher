@@ -71,7 +71,7 @@ import {
 import { extractMatchFeatures } from './learning/features';
 import { epsilonGreedySelect } from './learning/policy';
 import { DecisionTraceManager } from './managers/DecisionTraceManager';
-import { LearningManager } from './managers/LearningManager';
+import { LearningManager, type LearningModelSnapshot } from './managers/LearningManager';
 import { ReliabilityManager } from './managers/ReliabilityManager';
 import { TelemetryManager } from './managers/TelemetryManager';
 import { WorkflowManager, type WorkflowHost, type MachineTaskHandler } from './managers/WorkflowManager';
@@ -294,6 +294,10 @@ const BOOK_SLOT_LUA = loadLuaScript('book-slot.lua');
 // Lua script for the claim: the queued -> pending move, its deadline, its owner
 // and its learning context, in the one step that decides who won the work.
 const CLAIM_QUEUED_LUA = loadLuaScript('claim-queued.lua');
+
+// Lua script for candidate discovery: a user's best candidates in order,
+// without rebuilding the whole eligible queue to read one page of it.
+const RANK_CANDIDATES_LUA = loadLuaScript('rank-candidates.lua');
 
 /**
  * The longest appointment allowed by default, and therefore how far back the
@@ -2340,7 +2344,11 @@ export default class AssignmentMatcher implements WorkflowHost {
             this.redisClient.zRange(this.keys.userAcceptedAssignments(userId), 0, -1),
             this.redisClient.zRange(this.keys.userBookings(userId), 0, -1),
         ]);
-        return { pending: pendingMembers.map((member) => member.split(':')[1]).sort(), accepted, booked };
+        return {
+            pending: pendingMembers.map((member) => member.split(':')[1]).sort(),
+            accepted,
+            booked,
+        };
     }
 
     /**
@@ -2359,7 +2367,10 @@ export default class AssignmentMatcher implements WorkflowHost {
         ]);
 
         const held: Array<{ id: string; from: 'pending' | 'accepted' }> = [
-            ...pendingMembers.map((member) => ({ id: member.split(':')[1], from: 'pending' as const })),
+            ...pendingMembers.map((member) => ({
+                id: member.split(':')[1],
+                from: 'pending' as const,
+            })),
             ...acceptedIds.map((id) => ({ id, from: 'accepted' as const })),
         ];
         for (const { id, from } of held) {
@@ -3520,6 +3531,16 @@ export default class AssignmentMatcher implements WorkflowHost {
             .exec();
     }
 
+    /**
+     * One read of the learning model for a whole bulk pass. The model is the
+     * same for every user and grows with the feature space, so reading it per
+     * user multiplied the largest reply of the pass by the size of the team.
+     */
+    private sharedLearningModels(): () => Promise<LearningModelSnapshot> {
+        let models: Promise<LearningModelSnapshot> | undefined;
+        return () => (models ??= this.learning.loadModels());
+    }
+
     private async computeCandidatesForUser(
         user: User,
         capToBacklog = true,
@@ -3537,6 +3558,8 @@ export default class AssignmentMatcher implements WorkflowHost {
          * handoffs are not counted: they bypass the fairness window.
          */
         tagGrantBudget?: number,
+        /** Shared by every user of a bulk pass, see `sharedLearningModels`. */
+        loadModels: () => Promise<LearningModelSnapshot> = () => this.learning.loadModels(),
     ): Promise<{
         userAssignments: Array<{ id: string; priority: number; tags?: string }>;
         selected: SelectedCandidate[];
@@ -3617,58 +3640,47 @@ export default class AssignmentMatcher implements WorkflowHost {
         if (expandedPositive.length === 0) return { userAssignments, selected: [], workflowTargetedCount };
 
         const tempKey = this.keys.tempUserCandidates(user.id);
-        const tempZeroKey = this.keys.tempUserExclude(user.id);
         const tempFinalKey = this.keys.tempUserFinal(user.id);
-        const rejectedKey = this.keys.userRejected(user.id);
+        const pageSize = this.relevantBatchSize;
+        const maxScan = pageSize * 10;
 
+        // An index that holds every other candidate lets the script skip
+        // adding up the whole queue: a user's only tag, or `default`, which
+        // every assignment is indexed under when default matching is on. The
+        // script checks that this holds before relying on it.
+        const defaultAt = expandedPositive.findIndex((pw) => pw.tag === 'default');
+        const defaultIsUnique =
+            defaultAt >= 0 && expandedPositive.findIndex((pw, i) => i > defaultAt && pw.tag === 'default') < 0;
+        const baseIndex =
+            expandedPositive.length === 1 ? 1 : this.enableDefaultMatching && defaultIsUnique ? defaultAt + 1 : 0;
+
+        // Excluded: this user's rejections and hard vetoes, offers they let
+        // lapse and have not finished resting from, and zero-weight tags.
         // Weights are negated so the candidate set's ascending order is best
         // score first, ties in id order. Read the other way round, a page held
         // the user's weakest and lowest-priority candidates, and urgent work
         // behind relevantBatchSize lower-priority entries was never offered.
-        const unionKeysWithWeights = expandedPositive.map((pw) => ({
-            key: this.keys.tagAssignments(pw.tag),
-            weight: -pw.weight,
-        }));
-
-        const multi = this.redisClient.multi();
-        // Weighted union of positive tag assignment zsets
-        if (unionKeysWithWeights.length > 0) {
-            multi.zUnionStore(
-                tempKey,
-                unionKeysWithWeights as [(typeof unionKeysWithWeights)[0], ...typeof unionKeysWithWeights],
-            );
-        }
-
-        const excludeKeys: string[] = [];
-        // Optional exclude set for zero-weight tags
-        if (finalZeroTags.length > 0) {
-            const zeroKeys = finalZeroTags.map((t) => this.keys.tagAssignments(t));
-            multi.zUnionStore(tempZeroKey, zeroKeys as [string, ...string[]]);
-            multi.expire(tempZeroKey, 5);
-            excludeKeys.push(tempZeroKey);
-        }
-
-        // Always exclude rejected and vetoed assignments
-        excludeKeys.push(rejectedKey);
-        excludeKeys.push(this.keys.userVetoed(user.id));
-
-        // Offers this user let lapse and has not finished resting from. Elapsed
-        // entries are dropped first, so the zset is its own expiry clock and
-        // the diff below needs no scores. One extra command in a pipeline that
-        // was already going to Redis — no additional round trip, and a key that
-        // never gets written costs a no-op prune.
-        const cooldownKey = this.keys.userOfferCooldown(user.id);
-        multi.zRemRangeByScore(cooldownKey, '-inf', Date.now());
-        excludeKeys.push(cooldownKey);
-
-        // Final = candidates - exclude (zero weights + rejected + vetoed + resting)
-        multi.zDiffStore(tempFinalKey, [tempKey, ...excludeKeys]);
-
-        // Set short TTLs to clean up
-        multi.expire(tempKey, 5);
-        multi.expire(tempFinalKey, 5);
-
-        await multi.exec();
+        const rank = async (limit: number, continued = false) =>
+            (await this.redisClient.eval(RANK_CANDIDATES_LUA, {
+                keys: [
+                    tempKey,
+                    tempFinalKey,
+                    this.keys.userRejected(user.id),
+                    this.keys.userVetoed(user.id),
+                    this.keys.userOfferCooldown(user.id),
+                    this.keys.tempUserScratch(user.id),
+                    ...expandedPositive.map((pw) => this.keys.tagAssignments(pw.tag)),
+                    ...finalZeroTags.map((tag) => this.keys.tagAssignments(tag)),
+                ],
+                arguments: [
+                    String(Date.now()),
+                    String(limit),
+                    continued ? '1' : '',
+                    String(expandedPositive.length),
+                    String(baseIndex),
+                    ...expandedPositive.map((pw) => String(-pw.weight)),
+                ],
+            })) as string[];
 
         // Candidates are read in pages of relevantBatchSize, best score first
         // (the set holds negated scores), ties in id order. CIDR, geo and
@@ -3685,17 +3697,36 @@ export default class AssignmentMatcher implements WorkflowHost {
             skillThresholds?: Record<string, number>;
             raw?: Assignment;
         };
-        const pageSize = this.relevantBatchSize;
-        const maxScan = pageSize * 10;
         // tempFinalKey is keyed by user, so a concurrent pass for the same
         // user can rebuild it between page reads and shift the offsets; ids
         // already seen in this pass are skipped so a shift never selects one
         // assignment twice.
         const seenIds = new Set<string>();
+        let rest: Array<{ value: string; score: number }> | undefined;
         const readPage = async (offset: number): Promise<Array<{ value: string; score: number }>> => {
-            if (!onlyIds) return this.redisClient.zRangeWithScores(tempFinalKey, offset, offset + pageSize - 1);
+            if (!onlyIds) {
+                if (offset === 0) {
+                    const flat = await rank(pageSize);
+                    const page: Array<{ value: string; score: number }> = [];
+                    for (let i = 0; i < flat.length; i += 2) page.push({ value: flat[i], score: Number(flat[i + 1]) });
+                    return page;
+                }
+                // Only a pass that filters candidates in JS gets this far.
+                // The queue may have moved since page one (other users claim
+                // while this pass runs), so the rest is one snapshot minus
+                // what was already seen: paging it by offset would step over
+                // the work that moved up.
+                if (!rest) {
+                    await rank(0, true);
+                    const ranking = await this.redisClient.zRangeWithScores(tempFinalKey, 0, maxScan - 1);
+                    rest = ranking.filter((entry) => !seenIds.has(entry.value)).slice(0, maxScan - pageSize);
+                }
+                return rest.slice(offset - pageSize, offset);
+            }
             // One read of exactly the asked ids; a second call finds nothing.
+            // They can sit anywhere in the ranking, so it is written in full.
             if (offset > 0 || onlyIds.length === 0) return [];
+            await rank(0);
             const scores = await this.redisClient.zmScore(tempFinalKey, [...onlyIds]);
             return onlyIds
                 .map((value, i) => ({ value, score: scores[i] }))
@@ -3713,20 +3744,23 @@ export default class AssignmentMatcher implements WorkflowHost {
 
             // Fetch per-assignment stored (base) priority and tags in a single pipeline (fewer round trips)
             const batched = this.redisClient.multi();
+            // Assignment JSON carries allowedCidrs, geo and skillThresholds
+            batched.hmGet(
+                this.assignmentsRefKey,
+                top.map((entry) => entry.value),
+            );
             for (const entry of top) {
-                const assignmentId = (entry as any).value;
+                const assignmentId = entry.value;
                 batched.hGet(this.keys.assignmentPriority(assignmentId), 'priority');
                 batched.hGet(this.keys.assignmentTags(assignmentId), 'tags');
-                // Also fetch assignment JSON to access allowedCidrs for network matching
-                batched.hGet(this.assignmentsRefKey, assignmentId);
             }
-            const flat = (await batched.exec()) as unknown as (string | null)[];
+            const [records, ...flat] = (await batched.exec()) as unknown as [(string | null)[], ...(string | null)[]];
             const details: CandidateDetail[] = [];
             for (let i = 0; i < top.length; i++) {
                 const assignmentId = (top[i] as any).value;
-                const priority = Number(flat[i * 3]) || 0;
-                const tags = String(flat[i * 3 + 1] || '');
-                const assignmentJson = flat[i * 3 + 2];
+                const priority = Number(flat[i * 2]) || 0;
+                const tags = String(flat[i * 2 + 1] || '');
+                const assignmentJson = records[i];
                 let allowedCidrs: string[] | undefined;
                 let skillThresholds: Record<string, number> | undefined;
                 let raw: Assignment | undefined;
@@ -3751,7 +3785,7 @@ export default class AssignmentMatcher implements WorkflowHost {
         if (this.enableLearning) {
             // Learning path: evaluate all eligible candidates, then re-rank by
             // base priority + predicted reward (hard filters still apply first).
-            const snapshot = await this.learning.loadModels();
+            const snapshot = await loadModels();
             // Worker performance aggregates are read ONCE per user per pass,
             // never per candidate: the whole point of the batch load is that
             // richer features cost no extra Redis round trips inside the loop.
@@ -4005,7 +4039,7 @@ export default class AssignmentMatcher implements WorkflowHost {
     /**
      * Atomically claims a set of tag-scored candidate assignments for one
      * user and returns which ones it actually won. The candidate read that
-     * produces `selected` (zDiffStore/zRangeWithScores in
+     * produces `selected` (rank-candidates.lua in
      * computeCandidatesForUser) is a snapshot taken before this point, and
      * candidate computation runs concurrently across users -
      * matchUsersAssignments() Promise.all's the bulk path, and a per-user
@@ -4039,15 +4073,17 @@ export default class AssignmentMatcher implements WorkflowHost {
         const claimedIds = new Set<string>();
         if (selected.length === 0) return claimedIds;
 
-        const jsonPromises = selected.map((s) => this.redisClient.hGet(this.assignmentsRefKey, s.id));
-        const jsons = await Promise.all(jsonPromises);
+        const jsons: Array<string | null | undefined> = await this.redisClient.hmGet(
+            this.assignmentsRefKey,
+            selected.map((s) => s.id),
+        );
         const now = Date.now();
 
         // What each assignment becomes once it is won, worked out before the
         // claim so the claim itself can write it. SLA-bearing assignments get a
         // match timestamp for accept-latency SLO stats; everyone else's JSON
         // stays byte-identical (guarded by the same cheap indexOf).
-        const pendingJsons: Array<string | null> = jsons.map((json) => {
+        const pendingJsons: Array<string | null | undefined> = jsons.map((json) => {
             if (!json || json.indexOf('"sla"') === -1) return json;
             try {
                 const parsed = JSON.parse(json);
@@ -4195,6 +4231,7 @@ export default class AssignmentMatcher implements WorkflowHost {
         collector?: TraceCollector,
         grantBudget?: number,
         tagGrantBudget?: number,
+        loadModels?: () => Promise<LearningModelSnapshot>,
     ) {
         const { userAssignments, selected, workflowTargetedCount } = await this.computeCandidatesForUser(
             user,
@@ -4203,6 +4240,7 @@ export default class AssignmentMatcher implements WorkflowHost {
             grantBudget,
             undefined,
             tagGrantBudget,
+            loadModels,
         );
         const workflowTargeted = userAssignments.slice(0, workflowTargetedCount);
         // Targeted grants go through the SAME queued→pending claim gate as
@@ -4326,6 +4364,8 @@ export default class AssignmentMatcher implements WorkflowHost {
             windowCap = Math.max(this.maxUserBacklogSize, Math.ceil((2 * totalGrants) / Math.max(1, usage.length)));
         }
 
+        const loadModels = this.sharedLearningModels();
+
         // Phase 2: read-only candidate discovery for users with headroom.
         const perUser = await Promise.all(
             usage.map(async ({ user, backlog, grantsInWindow }) => {
@@ -4362,7 +4402,15 @@ export default class AssignmentMatcher implements WorkflowHost {
                     }
                     // capToBacklog=false: this user's full candidate set is needed for
                     // global arbitration below, not just as many as their own cap allows.
-                    const candidates = await this.computeCandidatesForUser(user, false, collector);
+                    const candidates = await this.computeCandidatesForUser(
+                        user,
+                        false,
+                        collector,
+                        undefined,
+                        undefined,
+                        undefined,
+                        loadModels,
+                    );
                     return { user, backlog, windowRemaining, candidates };
                 })();
                 return { ...result, grantsInWindow };
@@ -4607,7 +4655,15 @@ export default class AssignmentMatcher implements WorkflowHost {
                     askUsers.map(async ({ user }) => {
                         const ask = [...pendingIds].filter((id) => !listed.get(user.id)?.has(id));
                         if (ask.length === 0) return [];
-                        const more = await this.computeCandidatesForUser(user, false, collector, undefined, ask);
+                        const more = await this.computeCandidatesForUser(
+                            user,
+                            false,
+                            collector,
+                            undefined,
+                            ask,
+                            undefined,
+                            loadModels,
+                        );
                         const priorityById = new Map(more.userAssignments.map((ua) => [ua.id, ua.priority]));
                         return more.selected
                             .filter((sel) => pendingIds.has(sel.id))
@@ -4787,6 +4843,7 @@ export default class AssignmentMatcher implements WorkflowHost {
         const collector = this.tracingActive ? new TraceCollector() : undefined;
         const winners = new Map<string, string>();
         const workflowGrants: Array<{ assignmentId: string; userId: string; priority: number }> = [];
+        const loadModels = this.sharedLearningModels();
 
         await Promise.all(
             activeUsers.map(async (user) => {
@@ -4799,6 +4856,8 @@ export default class AssignmentMatcher implements WorkflowHost {
                     user,
                     collector,
                     this.backlogLimitFor(user) - userMatchesCount,
+                    undefined,
+                    loadModels,
                 );
                 if (collector) {
                     for (const id of claimedIds) winners.set(id, user.id);
