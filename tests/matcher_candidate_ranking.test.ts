@@ -263,6 +263,27 @@ describe('Candidate ranking matches the full union and diff', function () {
         expect(selected.map((s: any) => s.id)).to.deep.equal(['free']);
     });
 
+    it('applies every veto when thousands of vetoed tags are in use', async () => {
+        const matcher: any = new Matcher(redis, {
+            redisPrefix: prefix,
+            enableDefaultMatching: false,
+            relevantBatchSize: 5,
+        });
+        for (let i = 0; i < 2500; i += 500) {
+            await Promise.all(
+                Array.from({ length: 500 }, (_, j) =>
+                    matcher.addAssignment({ id: `v${i + j}`, tags: [`c:${i + j}`, 'js'], priority: 100 + i + j }),
+                ),
+            );
+        }
+        for (let i = 0; i < 8; i++) await matcher.addAssignment({ id: `free${i}`, tags: ['js'], priority: 1 + i });
+        const { selected } = await matcher.computeCandidatesForUser(
+            { id: 'v', tags: [], routingWeights: { js: 5, 'c:*': 0 } },
+            false,
+        );
+        expect(selected.map((s: any) => s.id)).to.deep.equal(['free7', 'free6', 'free5', 'free4', 'free3']);
+    });
+
     it('evaluates exactly the asked ids wherever they rank', async () => {
         const matcher: any = new Matcher(redis, { redisPrefix: prefix, relevantBatchSize: 5 });
         for (let i = 0; i < 80; i++) await matcher.addAssignment({ id: `d${i}`, tags: ['js'], priority: 100 + i });

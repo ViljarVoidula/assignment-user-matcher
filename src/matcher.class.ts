@@ -3700,10 +3700,9 @@ export default class AssignmentMatcher implements WorkflowHost {
             skillThresholds?: Record<string, number>;
             raw?: Assignment;
         };
-        // tempFinalKey is keyed by user, so a concurrent pass for the same
-        // user can rebuild it between page reads and shift the offsets; ids
-        // already seen in this pass are skipped so a shift never selects one
-        // assignment twice.
+        // The queue can move between page one and the snapshot the later pages
+        // come from; ids already seen in this pass are left out of it, so
+        // nothing is evaluated or selected twice.
         const seenIds = new Set<string>();
         let rest: Array<{ value: string; score: number }> | undefined;
         const readPage = async (offset: number): Promise<Array<{ value: string; score: number }>> => {
