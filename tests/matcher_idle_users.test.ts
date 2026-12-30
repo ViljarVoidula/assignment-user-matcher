@@ -216,4 +216,62 @@ describe('Idle User Auto-Rejection Tests', async function () {
         const pending = await matcher.getPendingAssignmentsWithAge();
         expect(pending).to.deep.equal([]);
     });
+
+    describe('users with accepted work', function () {
+        async function workingWithAnOffer(matcher: AssignmentMatcher) {
+            await matcher.addUser({ id: 'user1', tags: ['tag1'] });
+            await matcher.addAssignment({ id: 'work', tags: ['tag1'], priority: 100 });
+            await matcher.matchUsersAssignments();
+            await matcher.acceptAssignment('user1', 'work');
+            await matcher.addAssignment({ id: 'offer', tags: ['tag1'], priority: 100 });
+            await matcher.matchUsersAssignments();
+            expect(await matcher.getCurrentAssignmentsForUser('user1')).to.deep.equal(['offer']);
+        }
+
+        it('keeps a user who is working, with their accepted work and their offer', async function () {
+            const matcher = createMatcher(50);
+            await workingWithAnOffer(matcher);
+            await sleep(80);
+
+            expect(await matcher.processIdleUsers()).to.deep.equal([]);
+            expect(await matcher.userExists('user1')).to.equal(true);
+            expect(await matcher.getUserHeldWork('user1')).to.deep.equal({
+                pending: ['offer'],
+                accepted: ['work'],
+                booked: [],
+            });
+        });
+
+        for (const finish of ['completeAssignment', 'failAssignment'] as const) {
+            it(`counts ${finish} as activity, then applies the timeout from there`, async function () {
+                const matcher = createMatcher(200);
+                await workingWithAnOffer(matcher);
+                await sleep(230);
+
+                await matcher[finish]('user1', 'work');
+                expect(await matcher.processIdleUsers()).to.deep.equal([]);
+
+                await sleep(230);
+                expect(await matcher.processIdleUsers()).to.deep.equal(['user1']);
+            });
+        }
+
+        it('does not count a system fault as the user being active', async function () {
+            const matcher = createMatcher(50);
+            await workingWithAnOffer(matcher);
+            await sleep(80);
+            await matcher.failAssignment('user1', 'work', 'worker crashed', { systemFault: true });
+            expect(await matcher.processIdleUsers()).to.deep.equal(['user1']);
+        });
+
+        it('is not held back by an accepted id with no record behind it', async function () {
+            const matcher = createMatcher(50);
+            await matcher.addUser({ id: 'user1', tags: ['tag1'] });
+            await redisClient.zAdd('test:idle:user:user1:accepted', { score: Date.now(), value: 'ghost' });
+            await matcher.addAssignment({ id: 'offer', tags: ['tag1'], priority: 100 });
+            await matcher.matchUsersAssignments();
+            await sleep(80);
+            expect(await matcher.processIdleUsers()).to.deep.equal(['user1']);
+        });
+    });
 });

@@ -1351,6 +1351,8 @@ export type MatcherOptions = {
      * (not yet accepted/rejected) assignments and show no activity for this
      * many milliseconds are removed from the matching pool by
      * processIdleUsers(), and their pending assignments are requeued.
+     * Paused users and users with accepted work in progress are never idle;
+     * use `sla.completeWithinMs` to take back work that was abandoned.
      * Disabled when undefined (default), preserving existing behavior.
      */
     idleUserTimeoutMs?: number;

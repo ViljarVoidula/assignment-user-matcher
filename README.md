@@ -823,8 +823,12 @@ type Options = {
     // (not yet accepted/rejected) assignments with no activity for this many
     // milliseconds are removed from the matching pool by `processIdleUsers()`,
     // and their pending assignments are requeued for other users.
-    // Activity is recorded automatically on addUser/acceptAssignment/rejectAssignment,
-    // or explicitly via `touchUser(userId)` as a heartbeat.
+    // Paused users and users with accepted work in progress are never idle: their
+    // offers lapse on the response deadline, and `sla.completeWithinMs` with
+    // `onCompletionBreach: 'requeue'` takes back work that was abandoned.
+    // Activity is recorded automatically on addUser and on accepting, rejecting,
+    // completing or failing an assignment (not with `systemFault: true`), or
+    // explicitly via `touchUser(userId)` as a heartbeat.
     // Use `startIdleUserInterval(intervalMs)` / `stopIdleUserInterval()` to run
     // the check periodically. Disabled when undefined (default).
     idleUserTimeoutMs?: number; // Default: undefined (disabled)

@@ -5554,6 +5554,9 @@ export default class AssignmentMatcher implements WorkflowHost {
         multi.hSet(this.completedAssignmentsKey, assignmentId, JSON.stringify(completedData));
         // Retention index: the sweep reads only entries past the window.
         multi.zAdd(this.completedAssignmentsAtKey, { score: now, value: assignmentId });
+        // Finishing is activity: an offer made right after a long task must
+        // not find the user already past the idle timeout.
+        multi.zAdd(this.keys.userActivity(), { score: now, value: userId }, { XX: true });
 
         await multi.exec();
 
@@ -5651,6 +5654,10 @@ export default class AssignmentMatcher implements WorkflowHost {
         };
         multi.hSet(this.completedAssignmentsKey, assignmentId, JSON.stringify(failedData));
         multi.zAdd(this.completedAssignmentsAtKey, { score: now, value: assignmentId });
+        // Reporting a failure is activity too, unless the platform reported it.
+        if (!options?.systemFault) {
+            multi.zAdd(this.keys.userActivity(), { score: now, value: userId }, { XX: true });
+        }
 
         await multi.exec();
 
@@ -7550,8 +7557,9 @@ export default class AssignmentMatcher implements WorkflowHost {
 
     /**
      * Record activity for a user (heartbeat). Resets the idle clock used by
-     * processIdleUsers(). Called automatically on addUser, acceptAssignment,
-     * and rejectAssignment; consumers can also call it directly as a heartbeat.
+     * processIdleUsers(). Recorded automatically on addUser, on accepting,
+     * rejecting, completing or failing an assignment (not on a system fault);
+     * consumers can also call it directly as a heartbeat.
      */
     async touchUser(userId: string): Promise<void> {
         await this.readyPromise;
@@ -7562,7 +7570,8 @@ export default class AssignmentMatcher implements WorkflowHost {
      * Detect users that have been idle longer than idleUserTimeoutMs while
      * holding pending (unactioned) assignments. Idle users are removed from
      * the matching pool and their pending assignments are requeued for
-     * distribution to other users.
+     * distribution to other users. Paused users and users with accepted work
+     * in progress are never idle.
      *
      * No-op (returns []) when idleUserTimeoutMs is not configured.
      *
@@ -7592,6 +7601,13 @@ export default class AssignmentMatcher implements WorkflowHost {
             // Only consider a user idle if they are sitting on unactioned assignments
             const pendingCount = await this.redisClient.sCard(this.keys.userAssignments(userId));
             if (pendingCount === 0) continue;
+
+            // Accepted work in progress means busy, not idle, and removing the
+            // user would hand that work back mid-task. Their offers lapse on
+            // the response deadline; abandoned work is sla.completeWithinMs's
+            // job. Read after the pending count, so an accept in between shows.
+            const accepted = await countLiveAccepted(this.redisClient, this.keys, [userId]);
+            if ((accepted.get(userId) ?? 0) > 0) continue;
 
             await this.releaseUserPendingAssignments(userId, 'idle');
             await this.removeUser(userId);
