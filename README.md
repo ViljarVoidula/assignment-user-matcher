@@ -93,7 +93,7 @@ or other criteria fit (this also overrides workflow targeting).
     Redis is used to store user availability, assignment details, and manage the matching process. Its speed is crucial for the near real-time performance of the library. Users are maintained in sorted sets based on their backlog size and last activity, ensuring fair and efficient distribution.
 
 5.  **User Backlog (`maxUserBacklogSize`):**
-    To prevent any single user from being assigned too many tasks at once (even if they are a match), `assignment-user-matcher` maintains a backlog for each user. New assignments are only matched if a user's backlog is below this threshold.
+    To prevent any single user from being assigned too many tasks at once (even if they are a match), `assignment-user-matcher` maintains a backlog for each user. New assignments are only matched if a user's backlog is below this threshold. By default the backlog is the offers not yet answered, so accepting one frees its place; set `countAcceptedInBacklog` to count accepted work too.
 
 ## Real-World Use Cases
 
@@ -787,10 +787,22 @@ type Options = {
 
     // The maximum number of assignments a user can have in their "tentative" backlog.
     // Once a user reaches this limit, they won't be matched with new assignments
-    // until some are completed or removed. The limit is checked inside the
-    // atomic claim, so concurrent passes (several replicas, or a per-user and
-    // a bulk pass at once) cannot push a user past it.
+    // until some leave the backlog (accepting does, unless
+    // countAcceptedInBacklog is on). The limit is checked inside the atomic
+    // claim of queued work, so concurrent passes (several replicas, or a
+    // per-user and a bulk pass at once) cannot push a user past it. Handing
+    // pending or accepted work to another user with assignToUser checks it
+    // just before the move, not atomically with it.
     maxUserBacklogSize?: number; // Default: 9
+
+    // Count accepted (in-progress) assignments against the backlog limit too, so
+    // `1` means one task at a time. Accepted work holds its place until it is
+    // completed, failed or removed, or a completion deadline
+    // (`sla.completeWithinMs`) takes it back. Forced `assignToUser` ignores the
+    // limit, and a workflow step aimed at a named user stays exempt from it in
+    // a pass that has headroom for them. Booked slots count once they start, and are
+    // then handed over even when the user is at the limit.
+    countAcceptedInBacklog?: boolean; // Default: false
 
     // Whether to enable default tag injection/matching behavior.
     // Notes for built-in weighted matching (`routingWeights`):

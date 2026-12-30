@@ -732,7 +732,7 @@ export type UserSummary = {
     acceptedCount: number;
     /** Effective cap (per-user `maxBacklogSize` or the matcher-wide default) */
     maxBacklogSize: number;
-    /** `backlog >= maxBacklogSize` */
+    /** `backlog >= maxBacklogSize`; with `countAcceptedInBacklog`, accepted work with a live record is added to `backlog` first */
     atCapacity: boolean;
     /** Present only when requested via `includeAssignments` */
     pendingAssignmentIds?: string[];
@@ -824,7 +824,7 @@ export type MatchTraceReason =
     | { kind: 'geoDistance'; distanceKm?: number; maxDistanceKm?: number; withinRange: boolean }
     /** Proximity boost added to the effective priority (`geoScoreWeight`) */
     | { kind: 'geoBoost'; boost: number }
-    /** The user's backlog is at `maxUserBacklogSize` */
+    /** The user is at their backlog limit; `backlog` includes accepted work when `countAcceptedInBacklog` is on */
     | { kind: 'backlogFull'; backlog: number; limit: number }
     /**
      * The user has had `grants` assignments in the rolling fairness window
@@ -1312,6 +1312,22 @@ export type MatcherOptions = {
     relevantBatchSize?: number;
     redisPrefix?: string;
     maxUserBacklogSize?: number;
+    /**
+     * Count accepted (in-progress) assignments against the backlog limit, so
+     * the limit bounds the work a user holds rather than only the offers they
+     * have not answered. A user then gets new work only once completing or
+     * failing what they accepted frees a slot; accepted work that is never
+     * finished keeps its slot until it is removed or reassigned,
+     * or a completion deadline (`sla.completeWithinMs`) takes it back.
+     *
+     * Forced `assignToUser` still ignores the limit, and a workflow step aimed
+     * at a named user stays exempt from it within a pass that has headroom for
+     * that user. Booked slots do not count until they start, and are then
+     * handed over even when the user is at the limit.
+     *
+     * @default false
+     */
+    countAcceptedInBacklog?: boolean;
     enableDefaultMatching?: boolean;
     matchExpirationMs?: number;
     /**

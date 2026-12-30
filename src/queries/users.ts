@@ -58,6 +58,7 @@ export async function getUsersPaginatedFromStore(
     keys: KeyBuilders,
     options: UserQueryOptions | undefined,
     maxBacklogSizeFor: MaxBacklogSizeFor,
+    countAccepted = false,
 ): Promise<UserQueryResult> {
     const limit = clampLimit(options?.limit);
     const status = options?.status ?? 'all';
@@ -111,6 +112,13 @@ export async function getUsersPaginatedFromStore(
                 multi.zCard(keys.userAcceptedAssignments(user.id));
             }
             const results = (await multi.exec()) as unknown as Array<number | null>;
+            const liveAccepted = countAccepted
+                ? await countLiveAccepted(
+                      redisClient,
+                      keys,
+                      page.map(({ user }) => user.id),
+                  )
+                : undefined;
 
             for (let i = 0; i < page.length; i++) {
                 const { user, paused } = page[i];
@@ -126,7 +134,7 @@ export async function getUsersPaginatedFromStore(
                     lastActiveAt,
                     acceptedCount,
                     maxBacklogSize,
-                    atCapacity: backlog >= maxBacklogSize,
+                    atCapacity: backlog + (liveAccepted?.get(user.id) ?? 0) >= maxBacklogSize,
                 };
 
                 // Users with no recorded activity are not idle: idleness needs
@@ -198,6 +206,7 @@ export async function getUserSummariesBatch(
     keys: KeyBuilders,
     userIds: string[],
     maxBacklogSizeFor: MaxBacklogSizeFor,
+    countAccepted = false,
 ): Promise<UserSummary[]> {
     if (userIds.length === 0) return [];
 
@@ -213,6 +222,7 @@ export async function getUserSummariesBatch(
             multi.zScore(keys.userActivity(), userId);
         }
         const results = (await multi.exec()) as unknown as Array<string | number | boolean | null>;
+        const liveAccepted = countAccepted ? await countLiveAccepted(redisClient, keys, chunk) : undefined;
 
         for (let i = 0; i < chunk.length; i++) {
             const json = results[i * 5];
@@ -234,11 +244,40 @@ export async function getUserSummariesBatch(
                 backlog,
                 acceptedCount: Number(results[i * 5 + 3] ?? 0),
                 maxBacklogSize,
-                atCapacity: backlog >= maxBacklogSize,
+                atCapacity: backlog + (liveAccepted?.get(user.id) ?? 0) >= maxBacklogSize,
             });
         }
     }
     return summaries;
+}
+
+/**
+ * How many accepted-index ids each user has with a record still behind them,
+ * in two pipelines however many users are asked about. Never writes: it runs
+ * on matching and diagnostic paths, where removing an orphan could drop an
+ * entry re-accepted between the read and the removal.
+ */
+export async function countLiveAccepted(
+    redisClient: RedisClientType,
+    keys: KeyBuilders,
+    userIds: string[],
+): Promise<Map<string, number>> {
+    const counts = new Map<string, number>(userIds.map((userId) => [userId, 0]));
+    if (userIds.length === 0) return counts;
+
+    const ranges = redisClient.multi();
+    for (const userId of userIds) ranges.zRange(keys.userAcceptedAssignments(userId), 0, -1);
+    const idLists = (await ranges.exec()) as unknown as string[][];
+
+    const entries = userIds.flatMap((userId, i) => idLists[i].map((id) => ({ userId, id })));
+    if (entries.length === 0) return counts;
+    const exists = redisClient.multi();
+    for (const { id } of entries) exists.hExists(keys.acceptedAssignments(), id);
+    const found = (await exists.exec()) as unknown as Array<number | boolean>;
+    entries.forEach(({ userId }, i) => {
+        if (found[i]) counts.set(userId, (counts.get(userId) ?? 0) + 1);
+    });
+    return counts;
 }
 
 /**

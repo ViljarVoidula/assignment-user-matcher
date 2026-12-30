@@ -15,7 +15,12 @@ import {
     type AssignmentCounts,
 } from './queries/pagination';
 import { summarizeLanes, waitDistribution, waitRank, type LaneSampleEntry } from './queries/lane-stats';
-import { getUsersPaginatedFromStore, getUserSummariesBatch, getActiveAssignmentsFromStore } from './queries/users';
+import {
+    getUsersPaginatedFromStore,
+    getUserSummariesBatch,
+    getActiveAssignmentsFromStore,
+    countLiveAccepted,
+} from './queries/users';
 import {
     applyUpdate,
     consumeOfferWindow,
@@ -333,6 +338,7 @@ export default class AssignmentMatcher implements WorkflowHost {
     assignmentsRefKey: string;
     usersKey: string;
     maxUserBacklogSize: number;
+    private countAcceptedInBacklog: boolean;
     enableDefaultMatching: boolean;
     matchExpirationMs: number;
     /** Default rest period after an unanswered offer; 0 = off (see MatcherOptions). */
@@ -420,6 +426,7 @@ export default class AssignmentMatcher implements WorkflowHost {
         this.assignmentsKey = this.keys.assignments();
         this.assignmentsRefKey = this.keys.assignmentsRef();
         this.maxUserBacklogSize = options?.maxUserBacklogSize ?? 9;
+        this.countAcceptedInBacklog = options?.countAcceptedInBacklog ?? false;
         this.matchExpirationMs = options?.matchExpirationMs ?? 60000;
         this.offerCooldownMs =
             Number.isFinite(Number(options?.offerCooldownMs)) && Number(options?.offerCooldownMs) > 0
@@ -1176,7 +1183,7 @@ export default class AssignmentMatcher implements WorkflowHost {
     ): Promise<MatchCandidateTrace> {
         const [isRejected, backlog, isPaused, cooldownUntil, windowGrants] = await Promise.all([
             this.redisClient.sIsMember(this.keys.userRejected(user.id), assignmentId),
-            this.redisClient.sCard(this.keys.userAssignments(user.id)),
+            this.heldAgainstLimit(user.id),
             this.redisClient.sIsMember(this.keys.pausedUsers(), user.id),
             this.redisClient.zScore(this.keys.userOfferCooldown(user.id), assignmentId),
             this.windowPolicy().explicitCap !== undefined ? this.windowGrants(user.id) : Promise.resolve(undefined),
@@ -1383,7 +1390,7 @@ export default class AssignmentMatcher implements WorkflowHost {
 
         const candidates = await Promise.all(
             userList.map(async (user) => {
-                const backlog = await this.redisClient.sCard(this.keys.userAssignments(user.id));
+                const backlog = await this.heldAgainstLimit(user.id);
                 return this.evaluateCandidateForAssignment(user, assignment, tagsCsv, basePriority, modelWeights, {
                     ownerId: null,
                     isRejected: false,
@@ -1513,10 +1520,7 @@ export default class AssignmentMatcher implements WorkflowHost {
         const modelWeights = this.enableLearning ? await this.learning.getModel() : undefined;
         const backlogs = new Map<string, number>(
             await Promise.all(
-                users.map(
-                    async (user) =>
-                        [user.id, await this.redisClient.sCard(this.keys.userAssignments(user.id))] as [string, number],
-                ),
+                users.map(async (user) => [user.id, await this.heldAgainstLimit(user.id)] as [string, number]),
             ),
         );
         const windowGrantsByUser =
@@ -2448,7 +2452,13 @@ export default class AssignmentMatcher implements WorkflowHost {
         if (resolved && resolved.idleForMs === undefined && resolved.status === 'idle' && this.idleUserTimeoutMs !== null) {
             resolved.idleForMs = this.idleUserTimeoutMs;
         }
-        return getUsersPaginatedFromStore(this.redisClient, this.keys, resolved, (user) => this.backlogLimitFor(user));
+        return getUsersPaginatedFromStore(
+            this.redisClient,
+            this.keys,
+            resolved,
+            (user) => this.backlogLimitFor(user),
+            this.countAcceptedInBacklog,
+        );
     }
 
     /**
@@ -2457,7 +2467,13 @@ export default class AssignmentMatcher implements WorkflowHost {
      */
     async getUserSummaries(userIds: string[]): Promise<UserSummary[]> {
         await this.readyPromise;
-        return getUserSummariesBatch(this.redisClient, this.keys, userIds, (user) => this.backlogLimitFor(user));
+        return getUserSummariesBatch(
+            this.redisClient,
+            this.keys,
+            userIds,
+            (user) => this.backlogLimitFor(user),
+            this.countAcceptedInBacklog,
+        );
     }
 
     /**
@@ -3419,6 +3435,20 @@ export default class AssignmentMatcher implements WorkflowHost {
     }
 
     /**
+     * What a user holds against their backlog limit: unanswered offers, plus
+     * accepted work when `countAcceptedInBacklog` is on. Offers are read first,
+     * so an accept landing between the two reads counts twice, never not at all.
+     * Accepted ids with no record behind them are ignored, so an orphan cannot
+     * hold a slot for good.
+     */
+    private async heldAgainstLimit(userId: string): Promise<number> {
+        const pending = await this.redisClient.sCard(this.keys.userAssignments(userId));
+        if (!this.countAcceptedInBacklog) return pending;
+        const accepted = await countLiveAccepted(this.redisClient, this.keys, [userId]);
+        return pending + (accepted.get(userId) ?? 0);
+    }
+
+    /**
      * Read-only candidate discovery for one user: workflow-targeted lookups,
      * the weighted per-tag zset union/diff, and per-candidate scoring
      * (learning-influenced or plain, matching the existing behavior exactly).
@@ -4164,6 +4194,9 @@ export default class AssignmentMatcher implements WorkflowHost {
                     this.assignmentOwnerKey,
                     this.keys.learningStats(),
                     this.keys.userAssignments(user.id),
+                    ...(this.countAcceptedInBacklog
+                        ? [this.keys.userAcceptedAssignments(user.id), this.keys.acceptedAssignments()]
+                        : []),
                 ],
                 arguments: claimArgs,
             })) as number[];
@@ -4345,7 +4378,7 @@ export default class AssignmentMatcher implements WorkflowHost {
         const usage = await Promise.all(
             activeUsers.map(async (user) => {
                 const [backlog, grantsInWindow] = await Promise.all([
-                    this.redisClient.sCard(this.keys.userAssignments(user.id)),
+                    this.heldAgainstLimit(user.id),
                     windowActive
                         ? this.redisClient.zCount(this.keys.userWindowGrants(user.id), windowStart, '+inf')
                         : Promise.resolve(0),
@@ -4785,7 +4818,7 @@ export default class AssignmentMatcher implements WorkflowHost {
             if (!userJson) return;
             if (await this.redisClient.sIsMember(this.keys.pausedUsers(), userId)) return;
             const user = JSON.parse(userJson);
-            const userMatchesCount = await this.redisClient.sCard(this.keys.userAssignments(user.id));
+            const userMatchesCount = await this.heldAgainstLimit(user.id);
             if (userMatchesCount >= this.backlogLimitFor(user)) return;
 
             const collector = this.tracingActive ? new TraceCollector() : undefined;
@@ -4849,7 +4882,7 @@ export default class AssignmentMatcher implements WorkflowHost {
 
         await Promise.all(
             activeUsers.map(async (user) => {
-                const userMatchesCount = await this.redisClient.sCard(this.keys.userAssignments(user.id));
+                const userMatchesCount = await this.heldAgainstLimit(user.id);
                 if (userMatchesCount >= this.backlogLimitFor(user)) {
                     return;
                 }
@@ -4962,7 +4995,7 @@ export default class AssignmentMatcher implements WorkflowHost {
         if (!force) {
             const [isPaused, backlog, isVetoed, hasRejected] = await Promise.all([
                 this.redisClient.sIsMember(this.keys.pausedUsers(), userId),
-                this.redisClient.sCard(this.keys.userAssignments(userId)),
+                this.heldAgainstLimit(userId),
                 this.redisClient.sIsMember(this.keys.assignmentVetoed(assignmentId), userId),
                 this.redisClient.sIsMember(this.keys.userRejected(userId), assignmentId),
             ]);

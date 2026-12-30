@@ -15,6 +15,10 @@
 -- KEYS[4] = assignment owner hash (assignmentId -> userId)
 -- KEYS[5] = learning stats hash
 -- KEYS[6] = the worker's backlog set (members 'assignment:<id>')
+-- KEYS[7] = the worker's accepted index; passed only when accepted work counts
+--           against the backlog limit
+-- KEYS[8] = accepted assignments hash, passed with KEYS[7]: an indexed id with
+--           no record behind it holds no slot
 --
 -- ARGV[1] = the worker's user id
 -- ARGV[2] = decision TTL in ms
@@ -36,6 +40,12 @@ local won = {}
 local decisions = 0
 local limit = tonumber(ARGV[3])
 local held = redis.call('SCARD', KEYS[6])
+if KEYS[7] and limit ~= nil and held < limit then
+    for _, acceptedId in ipairs(redis.call('ZRANGE', KEYS[7], 0, -1)) do
+        if held >= limit then break end
+        held = held + redis.call('HEXISTS', KEYS[8], acceptedId)
+    end
+end
 for i = 4, #ARGV, 8 do
     local id = ARGV[i]
     local member = 'assignment:' .. id
